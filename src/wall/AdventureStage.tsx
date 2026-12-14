@@ -4,6 +4,7 @@ import { levelAt } from '../shared/levels'
 import type { Stars } from '../shared/stars'
 import { paintLevel } from '../puzzle/paintLevel'
 import { sfx } from '../audio/sfx'
+import { kidVoice, phrases } from '../audio/voice'
 import { startPuzzle } from './puzzleRun'
 
 export function AdventureStage({
@@ -35,8 +36,11 @@ export function AdventureStage({
   useEffect(() => {
     if (fails > prevFails.current) {
       setPoof(true)
-      sfx.poof()
-      const timer = window.setTimeout(() => setPoof(false), 800)
+      // A miss is a try worth cheering: gentle hop + giggle, never a fail sound.
+      sfx.hop()
+      sfx.giggle()
+      kidVoice.say(phrases.close(), { delayMs: 350 })
+      const timer = window.setTimeout(() => setPoof(false), 1700)
       prevFails.current = fails
       return () => window.clearTimeout(timer)
     }
@@ -100,15 +104,37 @@ export function AdventureStage({
     // strokes are read when the attempt starts; fails update through a ref
   }, [level, phase, strokeKey])
 
+  useEffect(() => {
+    if (phase !== 'celebrate') return
+    kidVoice.say(phrases.win(), { delayMs: 500 })
+  }, [phase, index])
+
   return (
     <div className="adventure puzzle-stage" data-testid="adventure-stage" data-scene={level.id}>
       <canvas ref={canvasRef} className="puzzle-canvas" data-testid="puzzle-canvas" />
       {poof && (
-        <div className="poof" data-testid="poof" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
+        <>
+          <div className="poof" data-testid="poof" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+          <div className="cheer" data-testid="cheer" aria-hidden="true">
+            <span className="cheer-face">
+              <svg viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="27" fill="#ffd166" stroke="#24160f" strokeWidth="4" />
+                <circle cx="23" cy="27" r="3.5" fill="#24160f" />
+                <circle cx="41" cy="27" r="3.5" fill="#24160f" />
+                <path d="M20 39c6 8 18 8 24 0" fill="none" stroke="#24160f" strokeWidth="4" strokeLinecap="round" />
+                <circle cx="17" cy="36" r="4" fill="#ff9aa8" opacity="0.8" />
+                <circle cx="47" cy="36" r="4" fill="#ff9aa8" opacity="0.8" />
+              </svg>
+            </span>
+            {['⭐', '💛', '⭐', '💗', '⭐'].map((icon, i) => (
+              <i key={i} className="cheer-star" style={{ ['--i' as string]: String(i) }}>{icon}</i>
+            ))}
+          </div>
+        </>
       )}
       {phase === 'celebrate' && (
         <>

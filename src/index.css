@@ -1040,3 +1040,83 @@ button, a { font: inherit; }
     padding: 2px 4px 2px 2px;
   }
 }
+
+/* ---------- Under-5 delight ---------- */
+.giggle-burst {
+  position: absolute;
+  z-index: 11;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.giggle-burst i {
+  position: absolute;
+  left: -2.2vh;
+  top: -2.2vh;
+  font-style: normal;
+  font-size: 4.4vh;
+  animation: giggle-fly 1.3s ease-out forwards;
+  transform: rotate(var(--a)) translateY(-4vh);
+}
+@keyframes giggle-fly {
+  0% { opacity: 0; transform: rotate(var(--a)) translateY(-2vh) scale(0.4); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-16vh) scale(1.1); }
+}
+.cheer {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  top: 40%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.cheer-face {
+  position: absolute;
+  left: -9vh;
+  top: -9vh;
+  width: 18vh;
+  height: 18vh;
+  animation: cheer-bounce 1.6s ease-in-out forwards;
+}
+.cheer-face svg { width: 100%; height: 100%; filter: drop-shadow(0 6px 0 rgba(36, 22, 15, 0.25)); }
+@keyframes cheer-bounce {
+  0% { opacity: 0; transform: scale(0.3) translateY(4vh); }
+  18% { opacity: 1; transform: scale(1.08) translateY(0); }
+  32% { transform: scale(1) translateY(-2vh); }
+  46% { transform: scale(1) translateY(0); }
+  60% { transform: scale(1) translateY(-1.5vh); }
+  74% { transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(0.9); }
+}
+.cheer-star {
+  position: absolute;
+  font-style: normal;
+  font-size: 5vh;
+  left: -2.5vh;
+  top: -2.5vh;
+  animation: cheer-star 1.6s ease-out forwards;
+  animation-delay: calc(var(--i) * 0.06s);
+  opacity: 0;
+}
+@keyframes cheer-star {
+  0% { opacity: 0; transform: rotate(calc(var(--i) * 72deg)) translateY(-6vh) scale(0.3); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(calc(var(--i) * 72deg)) translateY(-24vh) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .giggle-burst i, .cheer-face, .cheer-star { animation-duration: 0.6s; }
+}
+
+/* Tablet layout on narrower portrait tablets (600-900px wide): let the picture row scroll instead of pushing the page wider */
+@media (min-width: 600px) and (min-height: 600px) {
+  .draw-main,
+  .sketch-column,
+  .template-row,
+  .tool-dock {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .draw-header { min-width: 0; max-width: 100%; }
+}

@@ -24,6 +24,86 @@ const MOTION: Record<CreatureKind, Omit<CreatureAnim, 'phase' | 'baseY' | 'dir'>
   critter: { kind: 'critter', speed: 1.05, wave: 0.07, waveSpeed: 6, bob: 0, hop: 0.42 },
 }
 
+
+/* ---------- Lifelike, non-destructive effects over the kid's drawing ----------
+   The drawing itself is never recoloured: the sheet keeps the original texture.
+   We only add a soft drop shadow behind it, a faint light sheen in front of it
+   (masked by the drawing's own alpha), and little bubbles for swimmers. */
+
+function sourceCanvas(texture: THREE.Texture): HTMLCanvasElement | null {
+  const image = texture.image as (CanvasImageSource & { width?: number; height?: number }) | undefined
+  if (!image || !image.width || !image.height) return null
+  const canvas = document.createElement('canvas')
+  canvas.width = image.width
+  canvas.height = image.height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+  ctx.drawImage(image, 0, 0)
+  return canvas
+}
+
+function makeShadowTexture(source: HTMLCanvasElement): THREE.CanvasTexture {
+  const pad = Math.round(Math.max(source.width, source.height) * 0.08)
+  const canvas = document.createElement('canvas')
+  canvas.width = source.width + pad * 2
+  canvas.height = source.height + pad * 2
+  const ctx = canvas.getContext('2d')!
+  // Blur the drawing's silhouette into a soft dark shape (the drawing itself is pushed off-canvas).
+  ctx.shadowColor = 'rgba(4, 22, 40, 0.9)'
+  ctx.shadowBlur = pad * 0.7
+  ctx.drawImage(source, pad - canvas.width * 2, pad)
+  ctx.shadowBlur = 0
+  ctx.globalCompositeOperation = 'destination-out'
+  ctx.drawImage(source, pad - canvas.width * 2, pad)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
+function makeSheenTexture(source: HTMLCanvasElement): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = source.width
+  canvas.height = source.height
+  const ctx = canvas.getContext('2d')!
+  const gradient = ctx.createLinearGradient(0, 0, source.width * 0.35, source.height)
+  gradient.addColorStop(0, 'rgba(255,255,255,0.95)')
+  gradient.addColorStop(0.38, 'rgba(255,255,255,0.25)')
+  gradient.addColorStop(0.6, 'rgba(255,255,255,0)')
+  gradient.addColorStop(1, 'rgba(255,255,255,0)')
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  // Keep the sheen only where the drawing is.
+  ctx.globalCompositeOperation = 'destination-in'
+  ctx.drawImage(source, 0, 0)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
+let bubbleTexture: THREE.CanvasTexture | null = null
+function getBubbleTexture(): THREE.CanvasTexture {
+  if (bubbleTexture) return bubbleTexture
+  const size = 64
+  const canvas = document.createElement('canvas')
+  canvas.width = size
+  canvas.height = size
+  const ctx = canvas.getContext('2d')!
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'
+  ctx.lineWidth = 3
+  ctx.fillStyle = 'rgba(210,245,255,0.28)'
+  ctx.beginPath()
+  ctx.arc(size / 2, size / 2, size * 0.4, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = 'rgba(255,255,255,0.95)'
+  ctx.beginPath()
+  ctx.arc(size * 0.38, size * 0.36, size * 0.09, 0, Math.PI * 2)
+  ctx.fill()
+  bubbleTexture = new THREE.CanvasTexture(canvas)
+  bubbleTexture.colorSpace = THREE.SRGBColorSpace
+  return bubbleTexture
+}
+
 function imageSize(texture: THREE.Texture): { width: number; height: number } {
   const image = texture.image as { width?: number; height?: number } | undefined
   return { width: image?.width || 512, height: image?.height || 512 }
@@ -74,6 +154,52 @@ export function buildCreature(kind: CreatureKind, texture: THREE.Texture, seed =
   rig.add(sheet)
   void glow
 
+  const source = sourceCanvas(texture)
+  const extras: THREE.Texture[] = []
+  if (source) {
+    const shadowTex = makeShadowTexture(source)
+    extras.push(shadowTex)
+    const padScale = shadowTex.image.width / source.width
+    const shadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(width * padScale, height * (shadowTex.image.height / source.height)),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.34, depthWrite: false }),
+    )
+    shadow.name = 'shadow'
+    shadow.position.set(width * 0.025, -height * 0.05, -0.06)
+    rig.add(shadow)
+
+    const sheenTex = makeSheenTexture(source)
+    extras.push(sheenTex)
+    const sheen = new THREE.Mesh(
+      geometry,
+      new THREE.MeshBasicMaterial({ map: sheenTex, transparent: true, opacity: 0.2, depthWrite: false }),
+    )
+    sheen.name = 'sheen'
+    sheen.position.z = 0.01
+    rig.add(sheen)
+  }
+  group.userData.extraTextures = extras
+
+  const swimmer = kind === 'fish' || kind === 'shark' || kind === 'turtle'
+  if (swimmer) {
+    const bubbles = new THREE.Group()
+    bubbles.name = 'bubbles'
+    const count = 4
+    for (let i = 0; i < count; i += 1) {
+      const sprite = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: getBubbleTexture(), transparent: true, depthWrite: false, opacity: 0.8 }),
+      )
+      const size = height * (0.07 + (i % 3) * 0.025)
+      sprite.scale.set(size, size, 1)
+      sprite.userData.offset = i / count
+      bubbles.add(sprite)
+    }
+    bubbles.position.z = 0.03
+    rig.add(bubbles)
+    group.userData.bubbleSpan = height
+    group.userData.bubbleMouth = width * 0.42
+  }
+
   const ground = kind === 'dino' || kind === 'critter'
   const high = kind === 'rocket' || kind === 'ufo' || kind === 'planet'
   const motion = MOTION[kind]
@@ -119,7 +245,19 @@ export function tickCreature(group: THREE.Group, time: number, dt: number) {
   const bob = Math.sin(time * (anim.hop > 0 ? 3.2 : 1.5) + anim.phase)
   if (anim.hop > 0) group.position.y = anim.baseY + Math.abs(bob) * anim.hop
   else group.position.y = anim.baseY + bob * anim.bob
-  group.scale.set(anim.dir * pop, pop, pop)
+  // Tap reaction: a happy dance (bounce + wiggle) for a couple of seconds.
+  const danceUntil = Number(group.userData.danceUntil || 0)
+  const dancing = danceUntil > time
+  let danceScale = 1
+  if (dancing) {
+    const t = time - Number(group.userData.danceStart || 0)
+    group.position.y += Math.abs(Math.sin(t * 7)) * 0.55
+    group.rotation.z = Math.sin(t * 9) * 0.22
+    danceScale = 1 + Math.abs(Math.sin(t * 7)) * 0.12
+  } else if (group.rotation.z !== 0) {
+    group.rotation.z = 0
+  }
+  group.scale.set(anim.dir * pop * danceScale, pop * danceScale, pop * danceScale)
 
   const sheet = group.getObjectByName('sheet') as THREE.Mesh | null
   const geometry = sheet?.geometry as THREE.PlaneGeometry | undefined
@@ -135,4 +273,26 @@ export function tickCreature(group: THREE.Group, time: number, dt: number) {
     position.setXYZ(i, x, y + wave, base[i * 3 + 2])
   }
   position.needsUpdate = true
+
+  // Soft idle sway of the whole drawing (gentle body wiggle), on top of the wave.
+  const rig = group.getObjectByName('rig')
+  if (rig) {
+    const sway = anim.kind === 'planet' ? 0.015 : 0.045
+    rig.rotation.z = Math.sin(time * (anim.waveSpeed * 0.45) + anim.phase) * sway + (dancing ? Math.sin((time - Number(group.userData.danceStart || 0)) * 9) * 0.12 : 0)
+  }
+
+  const bubbles = group.getObjectByName('bubbles')
+  if (bubbles) {
+    const span = Number(group.userData.bubbleSpan || 2)
+    const mouth = Number(group.userData.bubbleMouth || 1)
+    bubbles.children.forEach((sprite, i) => {
+      const t = (time * 0.28 + Number(sprite.userData.offset || 0) + anim.phase) % 1
+      sprite.position.set(mouth + Math.sin(t * 9 + i) * span * 0.05 + t * span * 0.08, -span * 0.05 + t * span * 0.75, 0)
+      const grow = 0.6 + t * 0.6
+      const base = span * (0.07 + (i % 3) * 0.025)
+      sprite.scale.set(base * grow, base * grow, 1)
+      ;(sprite as THREE.Sprite).material.opacity = 0.85 * Math.sin(Math.PI * Math.min(1, t * 1.05))
+    })
+  }
 }
+

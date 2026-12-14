@@ -14,7 +14,7 @@ export function paintTemplate(ctx: CanvasRenderingContext2D, template: TemplateI
   if (template === 'free') return
   ctx.save()
   ctx.translate(size / 2, size / 2)
-  ctx.scale(1.34, 1.34)
+  ctx.scale(1.1, 1.1)
   ctx.translate(-size / 2, -size / 2)
   traceTemplate(ctx, template, size)
   ctx.restore()
@@ -149,75 +149,525 @@ function inkBounds(image: ImageData): { x: number; y: number; w: number; h: numb
   return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 }
 }
 
-function traceTemplate(ctx: CanvasRenderingContext2D, template: TemplateId, s: number) {
+/* ---------- Rich colouring outlines ----------
+   Bold outer lines for little hands, plus friendly detail lines (fin rays, scales,
+   shell plates, a big eye with a printed shine, gill line). The outline is merged
+   into the image that is sent, so the wall creature gets the same detail. */
+const INK = '#24160f'
+
+function outline(ctx: CanvasRenderingContext2D, s: number, draw: () => void, width = 0.03) {
+  ctx.save()
+  ctx.lineWidth = s * width
+  ctx.strokeStyle = INK
+  ctx.fillStyle = 'rgba(0,0,0,0)'
   ctx.beginPath()
-  if (template === 'fish') {
-    ctx.ellipse(s * 0.56, s * 0.5, s * 0.24, s * 0.15, 0, 0, Math.PI * 2)
-    ctx.moveTo(s * 0.34, s * 0.5)
-    ctx.lineTo(s * 0.16, s * 0.34)
-    ctx.lineTo(s * 0.16, s * 0.66)
-    ctx.closePath()
-    ctx.moveTo(s * 0.58, s * 0.36)
-    ctx.lineTo(s * 0.5, s * 0.24)
-    ctx.lineTo(s * 0.66, s * 0.38)
-  } else if (template === 'turtle') {
-    ctx.ellipse(s * 0.5, s * 0.52, s * 0.22, s * 0.16, 0, 0, Math.PI * 2)
-    ctx.moveTo(s * 0.74, s * 0.48)
-    ctx.ellipse(s * 0.74, s * 0.48, s * 0.08, s * 0.06, 0, 0, Math.PI * 2)
-    ctx.rect(s * 0.28, s * 0.62, s * 0.12, s * 0.06)
-    ctx.rect(s * 0.52, s * 0.64, s * 0.12, s * 0.06)
-  } else if (template === 'shark') {
-    ctx.ellipse(s * 0.55, s * 0.52, s * 0.3, s * 0.12, 0, 0, Math.PI * 2)
-    ctx.moveTo(s * 0.28, s * 0.52)
-    ctx.lineTo(s * 0.1, s * 0.36)
-    ctx.lineTo(s * 0.1, s * 0.68)
-    ctx.closePath()
-    ctx.moveTo(s * 0.52, s * 0.4)
-    ctx.lineTo(s * 0.46, s * 0.22)
-    ctx.lineTo(s * 0.62, s * 0.42)
-  } else if (template === 'rocket') {
-    ctx.rect(s * 0.38, s * 0.28, s * 0.24, s * 0.4)
-    ctx.moveTo(s * 0.38, s * 0.28)
-    ctx.lineTo(s * 0.5, s * 0.1)
-    ctx.lineTo(s * 0.62, s * 0.28)
-    ctx.moveTo(s * 0.38, s * 0.58)
-    ctx.lineTo(s * 0.26, s * 0.72)
-    ctx.lineTo(s * 0.38, s * 0.66)
-    ctx.moveTo(s * 0.62, s * 0.58)
-    ctx.lineTo(s * 0.74, s * 0.72)
-    ctx.lineTo(s * 0.62, s * 0.66)
-    ctx.moveTo(s * 0.5, s * 0.42)
-    ctx.arc(s * 0.5, s * 0.42, s * 0.05, 0, Math.PI * 2)
-  } else if (template === 'ufo') {
-    ctx.ellipse(s * 0.5, s * 0.56, s * 0.28, s * 0.1, 0, 0, Math.PI * 2)
-    ctx.moveTo(s * 0.62, s * 0.52)
-    ctx.arc(s * 0.5, s * 0.52, s * 0.12, Math.PI, 0)
-  } else if (template === 'planet') {
-    ctx.arc(s * 0.5, s * 0.5, s * 0.24, 0, Math.PI * 2)
-    ctx.moveTo(s * 0.18, s * 0.56)
-    ctx.ellipse(s * 0.5, s * 0.56, s * 0.34, s * 0.08, -0.2, 0, Math.PI * 2)
-  } else if (template === 'dino') {
-    ctx.ellipse(s * 0.48, s * 0.58, s * 0.2, s * 0.14, 0, 0, Math.PI * 2)
-    ctx.moveTo(s * 0.66, s * 0.5)
-    ctx.quadraticCurveTo(s * 0.78, s * 0.28, s * 0.84, s * 0.36)
-    ctx.quadraticCurveTo(s * 0.9, s * 0.48, s * 0.7, s * 0.56)
-    ctx.moveTo(s * 0.3, s * 0.58)
-    ctx.quadraticCurveTo(s * 0.12, s * 0.5, s * 0.16, s * 0.7)
-    ctx.moveTo(s * 0.4, s * 0.7)
-    ctx.lineTo(s * 0.38, s * 0.84)
-    ctx.moveTo(s * 0.56, s * 0.7)
-    ctx.lineTo(s * 0.58, s * 0.84)
-  } else {
-    ctx.arc(s * 0.5, s * 0.54, s * 0.2, 0, Math.PI * 2)
-    ctx.moveTo(s * 0.38, s * 0.28)
-    ctx.lineTo(s * 0.34, s * 0.1)
-    ctx.lineTo(s * 0.46, s * 0.26)
-    ctx.moveTo(s * 0.62, s * 0.28)
-    ctx.lineTo(s * 0.68, s * 0.1)
-    ctx.lineTo(s * 0.54, s * 0.26)
-  }
+  draw()
+  ctx.stroke()
+  ctx.restore()
+}
+
+function detail(ctx: CanvasRenderingContext2D, s: number, draw: () => void, width = 0.011) {
+  outline(ctx, s, draw, width)
+}
+
+/** Big friendly eye: white ring, dark pupil, printed shine. */
+function bigEye(ctx: CanvasRenderingContext2D, s: number, x: number, y: number, r: number) {
+  ctx.save()
+  ctx.lineWidth = s * 0.012
+  ctx.strokeStyle = INK
+  ctx.fillStyle = '#fffdf8'
+  ctx.beginPath()
+  ctx.arc(x, y, r, 0, Math.PI * 2)
   ctx.fill()
   ctx.stroke()
+  ctx.fillStyle = INK
+  ctx.beginPath()
+  ctx.arc(x + r * 0.12, y, r * 0.55, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#ffffff'
+  ctx.beginPath()
+  ctx.arc(x - r * 0.22, y - r * 0.28, r * 0.24, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.beginPath()
+  ctx.arc(x + r * 0.3, y + r * 0.25, r * 0.1, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+}
+
+/** Rows of little scale arcs inside a body region (clipped to the body path). */
+function scales(
+  ctx: CanvasRenderingContext2D,
+  s: number,
+  clip: () => void,
+  x0: number,
+  x1: number,
+  y0: number,
+  y1: number,
+  step = s * 0.055,
+) {
+  ctx.save()
+  ctx.beginPath()
+  clip()
+  ctx.clip()
+  ctx.lineWidth = s * 0.007
+  ctx.strokeStyle = 'rgba(36,22,15,0.75)'
+  let row = 0
+  for (let y = y0; y <= y1; y += step * 0.62) {
+    for (let x = x0 + (row % 2 ? step / 2 : 0); x <= x1; x += step) {
+      ctx.beginPath()
+      ctx.arc(x, y, step * 0.42, Math.PI * 0.15, Math.PI * 0.85)
+      ctx.stroke()
+    }
+    row += 1
+  }
+  ctx.restore()
+}
+
+function rays(ctx: CanvasRenderingContext2D, s: number, from: [number, number], tips: [number, number][]) {
+  detail(ctx, s, () => {
+    for (const [tx, ty] of tips) {
+      ctx.moveTo(from[0], from[1])
+      ctx.lineTo(tx, ty)
+    }
+  }, 0.008)
+}
+
+function traceTemplate(ctx: CanvasRenderingContext2D, template: TemplateId, s: number) {
+  const X = (v: number) => s * v
+  if (template === 'fish') {
+    // tail (behind body)
+    const tail = () => {
+      ctx.moveTo(X(0.33), X(0.5))
+      ctx.quadraticCurveTo(X(0.24), X(0.44), X(0.12), X(0.27))
+      ctx.quadraticCurveTo(X(0.17), X(0.5), X(0.12), X(0.73))
+      ctx.quadraticCurveTo(X(0.24), X(0.56), X(0.33), X(0.5))
+      ctx.closePath()
+    }
+    outline(ctx, s, tail)
+    rays(ctx, s, [X(0.31), X(0.5)], [[X(0.15), X(0.33)], [X(0.17), X(0.5)], [X(0.15), X(0.67)]])
+    // dorsal fin
+    const dorsal = () => {
+      ctx.moveTo(X(0.4), X(0.33))
+      ctx.quadraticCurveTo(X(0.5), X(0.15), X(0.66), X(0.2))
+      ctx.quadraticCurveTo(X(0.62), X(0.27), X(0.6), X(0.31))
+    }
+    outline(ctx, s, dorsal)
+    rays(ctx, s, [X(0.5), X(0.31)], [[X(0.47), X(0.22)], [X(0.55), X(0.21)], [X(0.62), X(0.23)]])
+    // body
+    const body = () => {
+      ctx.moveTo(X(0.31), X(0.5))
+      ctx.bezierCurveTo(X(0.36), X(0.3), X(0.62), X(0.27), X(0.78), X(0.4))
+      ctx.quadraticCurveTo(X(0.88), X(0.5), X(0.78), X(0.6))
+      ctx.bezierCurveTo(X(0.62), X(0.73), X(0.36), X(0.7), X(0.31), X(0.5))
+      ctx.closePath()
+    }
+    outline(ctx, s, body)
+    scales(ctx, s, body, X(0.4), X(0.72), X(0.38), X(0.62))
+    // belly fin
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.5), X(0.68))
+      ctx.quadraticCurveTo(X(0.52), X(0.8), X(0.62), X(0.8))
+      ctx.quadraticCurveTo(X(0.6), X(0.72), X(0.6), X(0.69))
+    })
+    // side (pectoral) fin
+    const pec = () => {
+      ctx.moveTo(X(0.6), X(0.55))
+      ctx.quadraticCurveTo(X(0.52), X(0.66), X(0.44), X(0.64))
+      ctx.quadraticCurveTo(X(0.5), X(0.56), X(0.56), X(0.52))
+      ctx.closePath()
+    }
+    outline(ctx, s, pec, 0.018)
+    rays(ctx, s, [X(0.58), X(0.54)], [[X(0.47), X(0.63)], [X(0.51), X(0.64)]])
+    // gill line
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.68), X(0.35))
+      ctx.quadraticCurveTo(X(0.63), X(0.5), X(0.68), X(0.65))
+    }, 0.013)
+    // smile
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.83), X(0.53))
+      ctx.quadraticCurveTo(X(0.8), X(0.57), X(0.76), X(0.55))
+    }, 0.011)
+    bigEye(ctx, s, X(0.735), X(0.44), s * 0.05)
+  } else if (template === 'shark') {
+    const tail = () => {
+      ctx.moveTo(X(0.27), X(0.52))
+      ctx.quadraticCurveTo(X(0.18), X(0.42), X(0.08), X(0.24))
+      ctx.quadraticCurveTo(X(0.12), X(0.46), X(0.1), X(0.5))
+      ctx.quadraticCurveTo(X(0.13), X(0.62), X(0.12), X(0.76))
+      ctx.quadraticCurveTo(X(0.2), X(0.62), X(0.27), X(0.55))
+      ctx.closePath()
+    }
+    outline(ctx, s, tail)
+    // dorsal
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.4), X(0.36))
+      ctx.quadraticCurveTo(X(0.46), X(0.14), X(0.58), X(0.12))
+      ctx.quadraticCurveTo(X(0.52), X(0.24), X(0.55), X(0.34))
+    })
+    const body = () => {
+      ctx.moveTo(X(0.25), X(0.53))
+      ctx.bezierCurveTo(X(0.3), X(0.34), X(0.62), X(0.3), X(0.8), X(0.42))
+      ctx.quadraticCurveTo(X(0.92), X(0.5), X(0.8), X(0.58))
+      ctx.bezierCurveTo(X(0.62), X(0.7), X(0.3), X(0.68), X(0.25), X(0.53))
+      ctx.closePath()
+    }
+    outline(ctx, s, body)
+    // side fin
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.56), X(0.58))
+      ctx.quadraticCurveTo(X(0.5), X(0.76), X(0.4), X(0.8))
+      ctx.quadraticCurveTo(X(0.44), X(0.66), X(0.46), X(0.6))
+    })
+    // belly line
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.36), X(0.61))
+      ctx.quadraticCurveTo(X(0.58), X(0.66), X(0.78), X(0.57))
+    }, 0.009)
+    // gill slits
+    detail(ctx, s, () => {
+      for (const gx of [0.62, 0.65, 0.68]) {
+        ctx.moveTo(X(gx), X(0.43))
+        ctx.quadraticCurveTo(X(gx - 0.015), X(0.5), X(gx), X(0.57))
+      }
+    }, 0.009)
+    // friendly grin with little teeth
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.86), X(0.53))
+      ctx.quadraticCurveTo(X(0.8), X(0.6), X(0.72), X(0.57))
+      ctx.moveTo(X(0.8), X(0.575))
+      ctx.lineTo(X(0.79), X(0.55))
+      ctx.moveTo(X(0.765), X(0.58))
+      ctx.lineTo(X(0.758), X(0.556))
+    }, 0.01)
+    bigEye(ctx, s, X(0.75), X(0.45), s * 0.04)
+  } else if (template === 'turtle') {
+    // flippers
+    for (const [fx, fy, rot] of [[0.66, 0.36, -0.6], [0.64, 0.66, 0.7], [0.32, 0.38, -2.5], [0.33, 0.66, 2.5]] as const) {
+      ctx.save()
+      ctx.translate(X(fx), X(fy))
+      ctx.rotate(rot)
+      outline(ctx, s, () => {
+        ctx.moveTo(0, X(-0.05))
+        ctx.quadraticCurveTo(X(0.14), X(-0.06), X(0.16), 0)
+        ctx.quadraticCurveTo(X(0.14), X(0.06), 0, X(0.05))
+        ctx.closePath()
+      })
+      ctx.restore()
+    }
+    // head
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.7), X(0.44))
+      ctx.bezierCurveTo(X(0.8), X(0.36), X(0.9), X(0.44), X(0.86), X(0.54))
+      ctx.quadraticCurveTo(X(0.8), X(0.62), X(0.7), X(0.56))
+      ctx.closePath()
+    })
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.84), X(0.54))
+      ctx.quadraticCurveTo(X(0.81), X(0.57), X(0.78), X(0.55))
+    }, 0.01)
+    bigEye(ctx, s, X(0.8), X(0.47), s * 0.032)
+    // shell
+    const shell = () => {
+      ctx.ellipse(X(0.48), X(0.51), X(0.25), X(0.2), 0, 0, Math.PI * 2)
+    }
+    outline(ctx, s, shell)
+    // shell rim
+    detail(ctx, s, () => {
+      ctx.ellipse(X(0.48), X(0.51), X(0.215), X(0.165), 0, 0, Math.PI * 2)
+    }, 0.009)
+    // shell plates
+    detail(ctx, s, () => {
+      const cx = 0.48, cy = 0.51
+      const pts: [number, number][] = []
+      for (let i = 0; i < 6; i += 1) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 3
+        pts.push([cx + Math.cos(a) * 0.09, cy + Math.sin(a) * 0.075])
+      }
+      ctx.moveTo(X(pts[0][0]), X(pts[0][1]))
+      for (const [px, py] of pts.slice(1)) ctx.lineTo(X(px), X(py))
+      ctx.closePath()
+      for (let i = 0; i < 6; i += 1) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 3
+        ctx.moveTo(X(pts[i][0]), X(pts[i][1]))
+        ctx.lineTo(X(cx + Math.cos(a) * 0.215), X(cy + Math.sin(a) * 0.165))
+      }
+    }, 0.01)
+  } else if (template === 'rocket') {
+    // flames
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.43), X(0.74))
+      ctx.quadraticCurveTo(X(0.4), X(0.86), X(0.5), X(0.94))
+      ctx.quadraticCurveTo(X(0.6), X(0.86), X(0.57), X(0.74))
+    })
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.47), X(0.75))
+      ctx.quadraticCurveTo(X(0.46), X(0.82), X(0.5), X(0.86))
+      ctx.quadraticCurveTo(X(0.54), X(0.82), X(0.53), X(0.75))
+    }, 0.009)
+    // fins
+    for (const side of [-1, 1]) {
+      outline(ctx, s, () => {
+        ctx.moveTo(X(0.5 + side * 0.12), X(0.52))
+        ctx.quadraticCurveTo(X(0.5 + side * 0.24), X(0.62), X(0.5 + side * 0.25), X(0.76))
+        ctx.lineTo(X(0.5 + side * 0.12), X(0.7))
+      })
+    }
+    // body
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.38), X(0.34))
+      ctx.bezierCurveTo(X(0.38), X(0.12), X(0.62), X(0.12), X(0.62), X(0.34))
+      ctx.lineTo(X(0.62), X(0.7))
+      ctx.quadraticCurveTo(X(0.62), X(0.75), X(0.57), X(0.75))
+      ctx.lineTo(X(0.43), X(0.75))
+      ctx.quadraticCurveTo(X(0.38), X(0.75), X(0.38), X(0.7))
+      ctx.closePath()
+    })
+    // nose band
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.395), X(0.27))
+      ctx.quadraticCurveTo(X(0.5), X(0.31), X(0.605), X(0.27))
+    }, 0.011)
+    // window
+    outline(ctx, s, () => {
+      ctx.arc(X(0.5), X(0.43), X(0.065), 0, Math.PI * 2)
+    }, 0.016)
+    detail(ctx, s, () => {
+      ctx.arc(X(0.5), X(0.43), X(0.045), 0, Math.PI * 2)
+      ctx.moveTo(X(0.47), X(0.44))
+      ctx.lineTo(X(0.5), X(0.4))
+    }, 0.007)
+    // panel lines + rivets
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.4), X(0.6))
+      ctx.lineTo(X(0.6), X(0.6))
+      for (const rx of [0.43, 0.5, 0.57]) {
+        ctx.moveTo(X(rx) + s * 0.006, X(0.66))
+        ctx.arc(X(rx), X(0.66), s * 0.006, 0, Math.PI * 2)
+      }
+    }, 0.008)
+  } else if (template === 'ufo') {
+    // beam
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.4), X(0.62))
+      ctx.lineTo(X(0.32), X(0.86))
+      ctx.moveTo(X(0.6), X(0.62))
+      ctx.lineTo(X(0.68), X(0.86))
+      ctx.moveTo(X(0.36), X(0.78))
+      ctx.quadraticCurveTo(X(0.5), X(0.82), X(0.64), X(0.78))
+    }, 0.009)
+    // dome
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.36), X(0.48))
+      ctx.bezierCurveTo(X(0.36), X(0.24), X(0.64), X(0.24), X(0.64), X(0.48))
+    })
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.42), X(0.38))
+      ctx.quadraticCurveTo(X(0.43), X(0.32), X(0.48), X(0.31))
+    }, 0.008)
+    // alien face in dome
+    bigEye(ctx, s, X(0.455), X(0.42), s * 0.032)
+    bigEye(ctx, s, X(0.545), X(0.42), s * 0.032)
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.48), X(0.47))
+      ctx.quadraticCurveTo(X(0.5), X(0.49), X(0.52), X(0.47))
+    }, 0.008)
+    // saucer
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.5), X(0.54), X(0.32), X(0.1), 0, 0, Math.PI * 2)
+    })
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.2), X(0.56))
+      ctx.quadraticCurveTo(X(0.5), X(0.66), X(0.8), X(0.56))
+    }, 0.009)
+    for (const lx of [0.28, 0.39, 0.5, 0.61, 0.72]) {
+      outline(ctx, s, () => {
+        ctx.arc(X(lx), X(0.555 + (0.5 - Math.abs(lx - 0.5)) * 0.04), X(0.02), 0, Math.PI * 2)
+      }, 0.009)
+    }
+  } else if (template === 'planet') {
+    // ring back (drawn first, body covers middle)
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.5), X(0.54), X(0.4), X(0.1), -0.2, Math.PI, Math.PI * 2)
+    })
+    const globe = () => {
+      ctx.arc(X(0.5), X(0.48), X(0.25), 0, Math.PI * 2)
+    }
+    ctx.save()
+    ctx.fillStyle = '#fffdf8'
+    ctx.beginPath()
+    globe()
+    ctx.fill()
+    ctx.restore()
+    outline(ctx, s, globe)
+    // ring front
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.5), X(0.54), X(0.4), X(0.1), -0.2, 0, Math.PI)
+    })
+    detail(ctx, s, () => {
+      ctx.ellipse(X(0.5), X(0.54), X(0.35), X(0.08), -0.2, 0.1, Math.PI - 0.1)
+    }, 0.007)
+    // bands and craters
+    ctx.save()
+    ctx.beginPath()
+    globe()
+    ctx.clip()
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.25), X(0.36))
+      ctx.quadraticCurveTo(X(0.5), X(0.4), X(0.75), X(0.34))
+      ctx.moveTo(X(0.25), X(0.44))
+      ctx.quadraticCurveTo(X(0.4), X(0.47), X(0.5), X(0.45))
+    }, 0.009)
+    for (const [cx, cy, cr] of [[0.36, 0.56, 0.035], [0.62, 0.33, 0.028], [0.64, 0.5, 0.022]] as const) {
+      outline(ctx, s, () => {
+        ctx.ellipse(X(cx), X(cy), X(cr), X(cr * 0.7), 0, 0, Math.PI * 2)
+      }, 0.008)
+    }
+    ctx.restore()
+    // friendly face
+    bigEye(ctx, s, X(0.43), X(0.47), s * 0.036)
+    bigEye(ctx, s, X(0.57), X(0.47), s * 0.036)
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.45), X(0.55))
+      ctx.quadraticCurveTo(X(0.5), X(0.6), X(0.55), X(0.55))
+    }, 0.011)
+  } else if (template === 'dino') {
+    // tail
+    const tail = () => {
+      ctx.moveTo(X(0.3), X(0.52))
+      ctx.quadraticCurveTo(X(0.14), X(0.5), X(0.06), X(0.38))
+      ctx.quadraticCurveTo(X(0.14), X(0.64), X(0.32), X(0.68))
+    }
+    outline(ctx, s, tail)
+    // legs
+    for (const lx of [0.38, 0.56]) {
+      outline(ctx, s, () => {
+        ctx.moveTo(X(lx), X(0.66))
+        ctx.lineTo(X(lx - 0.01), X(0.82))
+        ctx.quadraticCurveTo(X(lx + 0.02), X(0.86), X(lx + 0.07), X(0.83))
+        ctx.lineTo(X(lx + 0.07), X(0.68))
+      })
+      detail(ctx, s, () => {
+        ctx.moveTo(X(lx + 0.025), X(0.835))
+        ctx.lineTo(X(lx + 0.025), X(0.8))
+        ctx.moveTo(X(lx + 0.045), X(0.84))
+        ctx.lineTo(X(lx + 0.045), X(0.805))
+      }, 0.007)
+    }
+    // body
+    const body = () => {
+      ctx.moveTo(X(0.26), X(0.58))
+      ctx.bezierCurveTo(X(0.26), X(0.4), X(0.62), X(0.38), X(0.66), X(0.5))
+      ctx.quadraticCurveTo(X(0.72), X(0.7), X(0.5), X(0.74))
+      ctx.quadraticCurveTo(X(0.28), X(0.76), X(0.26), X(0.58))
+      ctx.closePath()
+    }
+    outline(ctx, s, body)
+    // back plates
+    for (const [px, py, k] of [[0.32, 0.46, 0.8], [0.42, 0.42, 1], [0.52, 0.42, 1], [0.61, 0.44, 0.85]] as const) {
+      outline(ctx, s, () => {
+        ctx.moveTo(X(px - 0.035 * k), X(py + 0.02))
+        ctx.quadraticCurveTo(X(px), X(py - 0.1 * k), X(px + 0.035 * k), X(py + 0.02))
+      }, 0.02)
+    }
+    // neck + head
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.62), X(0.5))
+      ctx.quadraticCurveTo(X(0.66), X(0.3), X(0.74), X(0.24))
+      ctx.quadraticCurveTo(X(0.86), X(0.16), X(0.94), X(0.26))
+      ctx.quadraticCurveTo(X(0.97), X(0.32), X(0.9), X(0.36))
+      ctx.quadraticCurveTo(X(0.8), X(0.4), X(0.74), X(0.46))
+      ctx.quadraticCurveTo(X(0.7), X(0.56), X(0.64), X(0.62))
+    })
+    // little arm
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.62), X(0.58))
+      ctx.quadraticCurveTo(X(0.7), X(0.6), X(0.7), X(0.66))
+    }, 0.02)
+    // belly line
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.34), X(0.68))
+      ctx.quadraticCurveTo(X(0.48), X(0.72), X(0.62), X(0.67))
+    }, 0.009)
+    // spots
+    for (const [cx, cy, cr] of [[0.4, 0.56, 0.025], [0.5, 0.52, 0.02], [0.47, 0.62, 0.022]] as const) {
+      detail(ctx, s, () => {
+        ctx.arc(X(cx), X(cy), X(cr), 0, Math.PI * 2)
+      }, 0.008)
+    }
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.92), X(0.31))
+      ctx.quadraticCurveTo(X(0.88), X(0.34), X(0.84), X(0.32))
+      ctx.moveTo(X(0.92), X(0.27))
+      ctx.lineTo(X(0.925), X(0.275))
+    }, 0.009)
+    bigEye(ctx, s, X(0.83), X(0.27), s * 0.036)
+  } else {
+    // bunny critter
+    for (const [ex, tilt] of [[0.4, -0.15], [0.6, 0.15]] as const) {
+      ctx.save()
+      ctx.translate(X(ex), X(0.3))
+      ctx.rotate(tilt)
+      outline(ctx, s, () => {
+        ctx.ellipse(0, 0, X(0.055), X(0.17), 0, 0, Math.PI * 2)
+      })
+      detail(ctx, s, () => {
+        ctx.ellipse(0, X(0.01), X(0.025), X(0.12), 0, 0, Math.PI * 2)
+      }, 0.009)
+      ctx.restore()
+    }
+    // feet
+    for (const fx of [0.36, 0.64]) {
+      outline(ctx, s, () => {
+        ctx.ellipse(X(fx), X(0.8), X(0.08), X(0.045), 0, 0, Math.PI * 2)
+      })
+    }
+    // body
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.5), X(0.66), X(0.19), X(0.15), 0, 0, Math.PI * 2)
+    })
+    detail(ctx, s, () => {
+      ctx.ellipse(X(0.5), X(0.67), X(0.1), X(0.09), 0, 0, Math.PI * 2)
+    }, 0.009)
+    // head
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.5), X(0.46), X(0.22), X(0.18), 0, 0, Math.PI * 2)
+    })
+    bigEye(ctx, s, X(0.42), X(0.44), s * 0.04)
+    bigEye(ctx, s, X(0.58), X(0.44), s * 0.04)
+    // nose + mouth
+    ctx.save()
+    ctx.fillStyle = '#ff8fab'
+    ctx.strokeStyle = INK
+    ctx.lineWidth = s * 0.008
+    ctx.beginPath()
+    ctx.moveTo(X(0.48), X(0.51))
+    ctx.lineTo(X(0.52), X(0.51))
+    ctx.lineTo(X(0.5), X(0.535))
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+    ctx.restore()
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.5), X(0.535))
+      ctx.lineTo(X(0.5), X(0.55))
+      ctx.moveTo(X(0.46), X(0.55))
+      ctx.quadraticCurveTo(X(0.5), X(0.585), X(0.54), X(0.55))
+    }, 0.009)
+    // cheeks
+    for (const cx of [0.35, 0.65]) {
+      detail(ctx, s, () => {
+        ctx.ellipse(X(cx), X(0.51), X(0.03), X(0.02), 0, 0, Math.PI * 2)
+      }, 0.007)
+    }
+    // whiskers
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.44), X(0.53)); ctx.lineTo(X(0.3), X(0.51))
+      ctx.moveTo(X(0.44), X(0.55)); ctx.lineTo(X(0.31), X(0.57))
+      ctx.moveTo(X(0.56), X(0.53)); ctx.lineTo(X(0.7), X(0.51))
+      ctx.moveTo(X(0.56), X(0.55)); ctx.lineTo(X(0.69), X(0.57))
+    }, 0.006)
+  }
 }
 
 function starPath(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number) {

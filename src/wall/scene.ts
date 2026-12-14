@@ -14,6 +14,10 @@ export interface WorldApi {
   tick: (dt: number) => void
   resize: () => void
   dispose: () => void
+  /** Returns the tapped creature's id and screen spot, or null. Starts its dance. */
+  tapAt: (clientX: number, clientY: number, time?: number) => { id: string; x: number; y: number } | null
+  /** Screen positions of visible creatures (for tests). */
+  creatureSpots: () => Array<{ id: string; x: number; y: number }>
 }
 
 export function createWorld(host: HTMLElement): WorldApi {
@@ -153,6 +157,7 @@ export function createWorld(host: HTMLElement): WorldApi {
       if (!group) continue
       const texture = group.userData.texture as THREE.Texture | undefined
       texture?.dispose()
+      for (const extra of (group.userData.extraTextures as THREE.Texture[] | undefined) ?? []) extra.dispose()
       kidRoot.remove(group)
       disposeObject(group)
       kids.delete(id)
@@ -173,8 +178,44 @@ export function createWorld(host: HTMLElement): WorldApi {
     renderer.domElement.remove()
   }
 
+  const raycaster = new THREE.Raycaster()
+  const project = (group: THREE.Group) => {
+    const v = new THREE.Vector3()
+    group.getWorldPosition(v)
+    v.project(camera)
+    const rect = renderer.domElement.getBoundingClientRect()
+    return { x: rect.left + ((v.x + 1) / 2) * rect.width, y: rect.top + ((1 - v.y) / 2) * rect.height }
+  }
+  const visibleKids = () => [...kids.values()].filter((g) => g.visible && !g.userData.dying)
+  function creatureSpots() {
+    return visibleKids().map((g) => ({ id: String(g.userData.cid), ...project(g) }))
+  }
+  function tapAt(clientX: number, clientY: number) {
+    const rect = renderer.domElement.getBoundingClientRect()
+    if (rect.width === 0 || rect.height === 0) return null
+    const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1)
+    raycaster.setFromCamera(ndc, camera)
+    const hits = raycaster.intersectObjects(visibleKids(), true)
+    let group: THREE.Object3D | null = hits.length ? hits[0].object : null
+    while (group && typeof group.userData.cid !== 'string') group = group.parent
+    if (!group) {
+      // Generous hit area for little fingers: nearest creature within ~1.2 world units on screen.
+      let best: { g: THREE.Group; d: number } | null = null
+      for (const g of visibleKids()) {
+        const p = project(g)
+        const d = Math.hypot(p.x - clientX, p.y - clientY)
+        if (d < Math.min(rect.width, rect.height) * 0.12 && (!best || d < best.d)) best = { g, d }
+      }
+      group = best?.g ?? null
+    }
+    if (!group) return null
+    group.userData.danceStart = time
+    group.userData.danceUntil = time + 2.2
+    return { id: String(group.userData.cid), ...project(group as THREE.Group) }
+  }
+
   setWorld('ocean')
-  return { setWorld, syncCreatures, tick, resize, dispose }
+  return { setWorld, syncCreatures, tick, resize, dispose, tapAt, creatureSpots }
 }
 
 function lambert(color: number) {

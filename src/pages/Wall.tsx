@@ -4,6 +4,7 @@ import { toCanvas } from 'qrcode'
 import { presetName } from '../shared/presets'
 import type { Mode, WorldId } from '../shared/types'
 import { sfx } from '../audio/sfx'
+import { kidVoice, phrases } from '../audio/voice'
 import { appHref } from '../shared/paths'
 import { resolveRoom, useRoom } from '../sync/useRoom'
 import { WorldStage } from '../wall/WorldStage'
@@ -32,6 +33,18 @@ export function Wall() {
   const seenCreatures = useRef<number | null>(null)
   const tabletCount = useRef(0)
   const [padsLeft, setPadsLeft] = useState(false)
+  const [giggle, setGiggle] = useState<{ x: number; y: number; key: number } | null>(null)
+  const giggleTimer = useRef(0)
+  const taps = useRef(0)
+  const onCritterTap = (hit: { id: string; x: number; y: number } | null) => {
+    if (!hit) return
+    taps.current += 1
+    sfx.giggle()
+    kidVoice.say(phrases.giggleTap())
+    setGiggle({ x: hit.x, y: hit.y, key: taps.current })
+    window.clearTimeout(giggleTimer.current)
+    giggleTimer.current = window.setTimeout(() => setGiggle(null), 1400)
+  }
 
   useEffect(() => {
     document.title = `Projector Wall · ${room}`
@@ -92,6 +105,7 @@ export function Wall() {
         if (event.key === 'Enter' || event.key === ' ' || event.key === 'NumpadEnter') {
           startedRef.current = true
           sfx.unlock()
+          kidVoice.unlock()
           sfx.chime()
           setStarted(true)
           event.preventDefault()
@@ -134,6 +148,7 @@ export function Wall() {
       } else if (event.key === 'm' || event.key === 'M') {
         setMuted((value) => {
           sfx.setMuted(!value)
+          if (!value) kidVoice.stop()
           return !value
         })
       } else if (event.key === 'c' || event.key === 'C') {
@@ -191,6 +206,7 @@ export function Wall() {
       data-pieces={state.pieces.length}
       data-link={link}
       data-tablets={peers.tablets}
+      data-taps={taps.current}
       data-qr={showQr ? (qrCompact ? 'compact' : 'full') : 'hidden'}
     >
       {!started && (
@@ -202,6 +218,7 @@ export function Wall() {
           onClick={() => {
             startedRef.current = true
             sfx.unlock()
+            kidVoice.unlock()
             sfx.chime()
             setStarted(true)
           }}
@@ -209,7 +226,7 @@ export function Wall() {
           <Pic name="star" />
         </button>
       )}
-      {state.mode === 'worlds' && <WorldStage world={state.world} creatures={state.creatures} />}
+      {state.mode === 'worlds' && <WorldStage world={state.world} creatures={state.creatures} onTap={onCritterTap} />}
       {state.mode === 'adventure' && (
         <AdventureStage
           index={state.adventureIndex}
@@ -222,6 +239,13 @@ export function Wall() {
         />
       )}
       <ArrivalFlash creatures={state.creatures} />
+      {giggle && (
+        <div key={giggle.key} className="giggle-burst" data-testid="giggle-burst" style={{ left: giggle.x, top: giggle.y }} aria-hidden="true">
+          {['💛', '💗', '⭐', '💛', '✨', '💗'].map((icon, index) => (
+            <i key={index} style={{ ['--a' as string]: `${index * 60}deg` }}>{icon}</i>
+          ))}
+        </div>
+      )}
       {state.mode === 'marble' && <MarbleStage pieces={state.pieces} starLayout={state.starLayout} dropRef={dropRef} />}
       <div className="wall-safe">
         <div className="mode-chip" data-testid="mode-chip">
@@ -246,6 +270,7 @@ export function Wall() {
               sfx.unlock()
               setMuted((value) => {
                 sfx.setMuted(!value)
+                if (!value) kidVoice.stop()
                 return !value
               })
             }}
@@ -278,6 +303,8 @@ function ArrivalFlash({ creatures }: { creatures: Creature[] }) {
     seen.current = newest.id
     setShown(newest)
     sfx.sparkle()
+    sfx.hello()
+    kidVoice.say(phrases.hello(), { delayMs: 250 })
     const timer = window.setTimeout(() => setShown(null), 2000)
     return () => window.clearTimeout(timer)
   }, [newest])

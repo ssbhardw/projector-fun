@@ -2,7 +2,15 @@ import { useEffect, useRef } from 'react'
 import type { Creature, WorldId } from '../shared/types'
 import { createWorld, type WorldApi } from './scene'
 
-export function WorldStage({ world, creatures }: { world: WorldId; creatures: Creature[] }) {
+export function WorldStage({
+  world,
+  creatures,
+  onTap,
+}: {
+  world: WorldId
+  creatures: Creature[]
+  onTap?: (hit: { id: string; x: number; y: number } | null) => void
+}) {
   const hostRef = useRef<HTMLDivElement>(null)
   const apiRef = useRef<WorldApi | null>(null)
 
@@ -11,6 +19,7 @@ export function WorldStage({ world, creatures }: { world: WorldId; creatures: Cr
     if (!host) return
     const api = createWorld(host)
     apiRef.current = api
+    ;(host as HTMLElement & { __pfWorld?: WorldApi }).__pfWorld = api
     let frame = 0
     let last = performance.now()
     const loop = (now: number) => {
@@ -35,5 +44,15 @@ export function WorldStage({ world, creatures }: { world: WorldId; creatures: Cr
     apiRef.current?.syncCreatures(creatures)
   }, [creatures])
 
-  return <div ref={hostRef} className="stage-host" data-testid="world-stage" />
+  return (
+    <div
+      ref={hostRef}
+      className="stage-host"
+      data-testid="world-stage"
+      onPointerDown={(event) => {
+        const hit = apiRef.current?.tapAt(event.clientX, event.clientY) ?? null
+        onTap?.(hit)
+      }}
+    />
+  )
 }

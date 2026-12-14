@@ -121,6 +121,39 @@ class Soundboard {
     this.noise(0.35, 2400, 0.4, 0.05)
   }
 
+  /** Soft two-note giggle: up then down, repeated. Friendly, never a "fail" sound. */
+  giggle() {
+    const base = 620
+    for (let i = 0; i < 3; i += 1) {
+      this.tone(base + i * 40, 0.12, 'sine', 0.16, i * 0.16)
+      this.tone((base + i * 40) * 1.25, 0.1, 'triangle', 0.08, i * 0.16 + 0.07)
+    }
+  }
+
+  /** Gentle "boing" hop for a near miss: playful, not sad. */
+  hop() {
+    const ctx = this.ensure()
+    if (!ctx || !this.master) return
+    const t = ctx.currentTime
+    const osc = ctx.createOscillator()
+    const amp = ctx.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(260, t)
+    osc.frequency.exponentialRampToValueAtTime(620, t + 0.22)
+    amp.gain.setValueAtTime(0.0001, t)
+    amp.gain.exponentialRampToValueAtTime(0.18, t + 0.03)
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.4)
+    osc.connect(amp)
+    amp.connect(this.master)
+    osc.start(t)
+    osc.stop(t + 0.42)
+  }
+
+  /** Little hello tune when a drawing comes alive. */
+  hello() {
+    ;[659.25, 783.99, 1046.5].forEach((freq, index) => this.tone(freq, 0.26, 'triangle', 0.13, index * 0.13))
+  }
+
   spawn(kind: CreatureKind) {
     if (kind === 'rocket' || kind === 'ufo') this.whoosh()
     else if (kind === 'planet') this.tone(392, 0.4, 'sine', 0.1)
