@@ -1,6 +1,6 @@
 export type Mode = 'worlds' | 'adventure' | 'marble'
 
-export type WorldId = 'ocean' | 'space' | 'jungle'
+export type WorldId = 'ocean' | 'space' | 'jungle' | 'pokemon' | 'disney'
 
 export type TemplateId =
   | 'fish'
@@ -11,6 +11,14 @@ export type TemplateId =
   | 'planet'
   | 'dino'
   | 'critter'
+  | 'pikachu'
+  | 'pokeball'
+  | 'charmander'
+  | 'squirtle'
+  | 'mickey'
+  | 'olaf'
+  | 'castle'
+  | 'crown'
   | 'free'
 
 export type CreatureKind = Exclude<TemplateId, 'free'>
@@ -102,6 +110,14 @@ export const CREATURE_KINDS: CreatureKind[] = [
   'planet',
   'dino',
   'critter',
+  'pikachu',
+  'pokeball',
+  'charmander',
+  'squirtle',
+  'mickey',
+  'olaf',
+  'castle',
+  'crown',
 ]
 
 export const TEMPLATE_CHOICES: { id: TemplateId; label: string }[] = [
@@ -113,12 +129,22 @@ export const TEMPLATE_CHOICES: { id: TemplateId; label: string }[] = [
   { id: 'planet', label: 'Planet' },
   { id: 'dino', label: 'Dino' },
   { id: 'critter', label: 'Critter' },
+  { id: 'pikachu', label: 'Pikachu' },
+  { id: 'pokeball', label: 'Poke Ball' },
+  { id: 'charmander', label: 'Charmander' },
+  { id: 'squirtle', label: 'Squirtle' },
+  { id: 'mickey', label: 'Mickey' },
+  { id: 'olaf', label: 'Olaf' },
+  { id: 'castle', label: 'Castle' },
+  { id: 'crown', label: 'Crown' },
   { id: 'free', label: 'Free Draw' },
 ]
 
 export function templatesFor(world: WorldId): TemplateId[] {
   if (world === 'ocean') return ['fish', 'turtle', 'shark', 'free', 'dino', 'critter', 'rocket', 'ufo', 'planet']
   if (world === 'space') return ['rocket', 'ufo', 'planet', 'free', 'fish', 'turtle', 'shark', 'dino', 'critter']
+  if (world === 'pokemon') return ['pikachu', 'pokeball', 'charmander', 'squirtle', 'free', 'critter', 'dino', 'fish', 'turtle']
+  if (world === 'disney') return ['mickey', 'olaf', 'castle', 'crown', 'free', 'critter', 'planet', 'fish', 'turtle']
   return ['dino', 'critter', 'free', 'fish', 'turtle', 'shark', 'rocket', 'ufo', 'planet']
 }
 
@@ -126,6 +152,8 @@ export function resolveKind(template: TemplateId, world: WorldId): CreatureKind 
   if (template === 'free') {
     if (world === 'space') return 'rocket'
     if (world === 'jungle') return 'dino'
+    if (world === 'pokemon') return 'pikachu'
+    if (world === 'disney') return 'mickey'
     return 'fish'
   }
   return template

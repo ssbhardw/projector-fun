@@ -602,6 +602,373 @@ function traceTemplate(ctx: CanvasRenderingContext2D, template: TemplateId, s: n
       ctx.lineTo(X(0.925), X(0.275))
     }, 0.009)
     bigEye(ctx, s, X(0.83), X(0.27), s * 0.036)
+  } else if (template === 'pikachu') {
+    // lightning-bolt tail
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.36), X(0.62))
+      ctx.lineTo(X(0.22), X(0.56))
+      ctx.lineTo(X(0.28), X(0.5))
+      ctx.lineTo(X(0.12), X(0.42))
+      ctx.lineTo(X(0.2), X(0.36))
+      ctx.lineTo(X(0.1), X(0.2))
+      ctx.lineTo(X(0.3), X(0.34))
+      ctx.lineTo(X(0.26), X(0.4))
+      ctx.lineTo(X(0.4), X(0.48))
+      ctx.closePath()
+    }, 0.022)
+    // ears with dark tips
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.42), X(0.32))
+      ctx.quadraticCurveTo(X(0.34), X(0.16), X(0.3), X(0.06))
+      ctx.quadraticCurveTo(X(0.42), X(0.12), X(0.52), X(0.26))
+    }, 0.024)
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.66), X(0.28))
+      ctx.quadraticCurveTo(X(0.76), X(0.12), X(0.82), X(0.05))
+      ctx.quadraticCurveTo(X(0.8), X(0.2), X(0.74), X(0.32))
+    }, 0.024)
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.31), X(0.1))
+      ctx.lineTo(X(0.37), X(0.15))
+      ctx.moveTo(X(0.81), X(0.09))
+      ctx.lineTo(X(0.79), X(0.17))
+    }, 0.02)
+    // feet
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.46), X(0.86), X(0.07), X(0.035), 0, 0, Math.PI * 2)
+      ctx.moveTo(X(0.71), X(0.86))
+      ctx.ellipse(X(0.64), X(0.86), X(0.07), X(0.035), 0, 0, Math.PI * 2)
+    }, 0.02)
+    // body
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.55), X(0.68), X(0.16), X(0.18), 0, 0, Math.PI * 2)
+    })
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.4), X(0.63))
+      ctx.quadraticCurveTo(X(0.43), X(0.64), X(0.45), X(0.63))
+      ctx.moveTo(X(0.4), X(0.7))
+      ctx.quadraticCurveTo(X(0.43), X(0.71), X(0.45), X(0.7))
+    }, 0.012)
+    // arms
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.41), X(0.6))
+      ctx.quadraticCurveTo(X(0.34), X(0.64), X(0.37), X(0.7))
+    }, 0.02)
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.69), X(0.6))
+      ctx.quadraticCurveTo(X(0.76), X(0.64), X(0.73), X(0.7))
+    }, 0.02)
+    // head
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.57), X(0.4), X(0.2), X(0.17), 0, 0, Math.PI * 2)
+    })
+    // cheeks
+    outline(ctx, s, () => {
+      ctx.arc(X(0.43), X(0.45), X(0.04), 0, Math.PI * 2)
+      ctx.moveTo(X(0.75), X(0.45))
+      ctx.arc(X(0.71), X(0.45), X(0.04), 0, Math.PI * 2)
+    }, 0.014)
+    bigEye(ctx, s, X(0.5), X(0.38), s * 0.034)
+    bigEye(ctx, s, X(0.64), X(0.38), s * 0.034)
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.53), X(0.46))
+      ctx.quadraticCurveTo(X(0.55), X(0.49), X(0.57), X(0.46))
+      ctx.quadraticCurveTo(X(0.59), X(0.49), X(0.61), X(0.46))
+    }, 0.01)
+  } else if (template === 'pokeball') {
+    outline(ctx, s, () => {
+      ctx.arc(X(0.5), X(0.5), X(0.36), 0, Math.PI * 2)
+    }, 0.028)
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.14), X(0.5))
+      ctx.lineTo(X(0.42), X(0.5))
+      ctx.moveTo(X(0.58), X(0.5))
+      ctx.lineTo(X(0.86), X(0.5))
+    }, 0.024)
+    outline(ctx, s, () => {
+      ctx.arc(X(0.5), X(0.5), X(0.08), 0, Math.PI * 2)
+    }, 0.022)
+    detail(ctx, s, () => {
+      ctx.arc(X(0.5), X(0.5), X(0.035), 0, Math.PI * 2)
+    }, 0.012)
+    detail(ctx, s, () => {
+      ctx.arc(X(0.5), X(0.5), X(0.3), Math.PI * 1.1, Math.PI * 1.3)
+    }, 0.012)
+  } else if (template === 'charmander') {
+    // tail and flame
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.6), X(0.72))
+      ctx.quadraticCurveTo(X(0.82), X(0.76), X(0.86), X(0.56))
+    }, 0.026)
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.86), X(0.56))
+      ctx.quadraticCurveTo(X(0.76), X(0.48), X(0.82), X(0.38))
+      ctx.quadraticCurveTo(X(0.84), X(0.44), X(0.87), X(0.4))
+      ctx.quadraticCurveTo(X(0.88), X(0.28), X(0.93), X(0.24))
+      ctx.quadraticCurveTo(X(0.98), X(0.38), X(0.93), X(0.48))
+      ctx.quadraticCurveTo(X(0.91), X(0.55), X(0.86), X(0.56))
+    }, 0.018)
+    // feet
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.36), X(0.86), X(0.08), X(0.035), 0, 0, Math.PI * 2)
+      ctx.moveTo(X(0.6), X(0.86))
+      ctx.ellipse(X(0.52), X(0.86), X(0.08), X(0.035), 0, 0, Math.PI * 2)
+    }, 0.02)
+    // body
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.44), X(0.66), X(0.16), X(0.19), 0, 0, Math.PI * 2)
+    })
+    detail(ctx, s, () => {
+      ctx.ellipse(X(0.44), X(0.69), X(0.09), X(0.13), 0, 0, Math.PI * 2)
+    }, 0.011)
+    // arms
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.3), X(0.58))
+      ctx.quadraticCurveTo(X(0.22), X(0.64), X(0.26), X(0.7))
+    }, 0.02)
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.58), X(0.58))
+      ctx.quadraticCurveTo(X(0.66), X(0.64), X(0.62), X(0.7))
+    }, 0.02)
+    // head
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.44), X(0.34), X(0.22), X(0.19), 0, 0, Math.PI * 2)
+    })
+    bigEye(ctx, s, X(0.36), X(0.32), s * 0.042)
+    bigEye(ctx, s, X(0.52), X(0.32), s * 0.042)
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.38), X(0.43))
+      ctx.quadraticCurveTo(X(0.44), X(0.48), X(0.5), X(0.43))
+    }, 0.011)
+  } else if (template === 'squirtle') {
+    // tail
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.3), X(0.72))
+      ctx.quadraticCurveTo(X(0.14), X(0.78), X(0.12), X(0.66))
+      ctx.quadraticCurveTo(X(0.22), X(0.68), X(0.3), X(0.64))
+    }, 0.02)
+    // shell rim
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.5), X(0.64), X(0.24), X(0.21), 0, 0, Math.PI * 2)
+    }, 0.022)
+    // feet
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.38), X(0.86), X(0.08), X(0.035), 0, 0, Math.PI * 2)
+      ctx.moveTo(X(0.7), X(0.86))
+      ctx.ellipse(X(0.62), X(0.86), X(0.08), X(0.035), 0, 0, Math.PI * 2)
+    }, 0.02)
+    // plastron
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.5), X(0.65), X(0.17), X(0.17), 0, 0, Math.PI * 2)
+    })
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.34), X(0.63))
+      ctx.lineTo(X(0.66), X(0.63))
+      ctx.moveTo(X(0.5), X(0.49))
+      ctx.lineTo(X(0.5), X(0.63))
+      ctx.moveTo(X(0.42), X(0.63))
+      ctx.lineTo(X(0.39), X(0.8))
+      ctx.moveTo(X(0.58), X(0.63))
+      ctx.lineTo(X(0.61), X(0.8))
+    }, 0.009)
+    // arms
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.28), X(0.6), X(0.045), X(0.08), 0.6, 0, Math.PI * 2)
+      ctx.moveTo(X(0.76), X(0.6))
+      ctx.ellipse(X(0.72), X(0.6), X(0.045), X(0.08), -0.6, 0, Math.PI * 2)
+    }, 0.02)
+    // head
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.5), X(0.32), X(0.21), X(0.18), 0, 0, Math.PI * 2)
+    })
+    bigEye(ctx, s, X(0.42), X(0.3), s * 0.045)
+    bigEye(ctx, s, X(0.58), X(0.3), s * 0.045)
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.44), X(0.4))
+      ctx.quadraticCurveTo(X(0.5), X(0.45), X(0.56), X(0.4))
+    }, 0.011)
+  } else if (template === 'mickey') {
+    // ears
+    outline(ctx, s, () => {
+      ctx.arc(X(0.27), X(0.27), X(0.14), 0, Math.PI * 2)
+      ctx.moveTo(X(0.87), X(0.27))
+      ctx.arc(X(0.73), X(0.27), X(0.14), 0, Math.PI * 2)
+    })
+    // head
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.5), X(0.54), X(0.29), X(0.27), 0, 0, Math.PI * 2)
+    }, 0.028)
+    // face
+    detail(ctx, s, () => {
+      ctx.ellipse(X(0.5), X(0.6), X(0.21), X(0.19), 0, 0, Math.PI * 2)
+    }, 0.012)
+    // eyes
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.44), X(0.5), X(0.045), X(0.09), 0, 0, Math.PI * 2)
+      ctx.moveTo(X(0.605), X(0.5))
+      ctx.ellipse(X(0.56), X(0.5), X(0.045), X(0.09), 0, 0, Math.PI * 2)
+    }, 0.012)
+    ctx.save()
+    ctx.fillStyle = INK
+    for (const x of [0.45, 0.55]) {
+      ctx.beginPath()
+      ctx.ellipse(X(x), X(0.52), X(0.02), X(0.045), 0, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.restore()
+    // nose
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.5), X(0.64), X(0.055), X(0.035), 0, 0, Math.PI * 2)
+    }, 0.014)
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.42), X(0.7))
+      ctx.quadraticCurveTo(X(0.5), X(0.77), X(0.58), X(0.7))
+    }, 0.011)
+  } else if (template === 'olaf') {
+    // hair twigs
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.47), X(0.16))
+      ctx.lineTo(X(0.42), X(0.06))
+      ctx.moveTo(X(0.5), X(0.15))
+      ctx.lineTo(X(0.51), X(0.04))
+      ctx.moveTo(X(0.53), X(0.16))
+      ctx.lineTo(X(0.59), X(0.07))
+    }, 0.012)
+    // arms
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.36), X(0.56))
+      ctx.lineTo(X(0.18), X(0.48))
+      ctx.moveTo(X(0.21), X(0.5))
+      ctx.lineTo(X(0.16), X(0.44))
+      ctx.moveTo(X(0.64), X(0.56))
+      ctx.lineTo(X(0.82), X(0.48))
+      ctx.moveTo(X(0.79), X(0.5))
+      ctx.lineTo(X(0.84), X(0.44))
+    }, 0.014)
+    // bottom
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.5), X(0.76), X(0.2), X(0.17), 0, 0, Math.PI * 2)
+    })
+    // middle
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.5), X(0.54), X(0.15), X(0.13), 0, 0, Math.PI * 2)
+    })
+    detail(ctx, s, () => {
+      ctx.arc(X(0.5), X(0.51), X(0.014), 0, Math.PI * 2)
+      ctx.moveTo(X(0.514), X(0.57))
+      ctx.arc(X(0.5), X(0.57), X(0.014), 0, Math.PI * 2)
+    }, 0.012)
+    // head
+    outline(ctx, s, () => {
+      ctx.ellipse(X(0.5), X(0.31), X(0.16), X(0.15), 0, 0, Math.PI * 2)
+    })
+    bigEye(ctx, s, X(0.45), X(0.29), s * 0.028)
+    bigEye(ctx, s, X(0.55), X(0.29), s * 0.028)
+    // carrot nose
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.5), X(0.32))
+      ctx.lineTo(X(0.66), X(0.35))
+      ctx.lineTo(X(0.5), X(0.37))
+      ctx.closePath()
+    }, 0.012)
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.42), X(0.38))
+      ctx.quadraticCurveTo(X(0.5), X(0.46), X(0.58), X(0.38))
+    }, 0.011)
+  } else if (template === 'castle') {
+    const tower = (x: number, w: number, top: number, roof: number) => {
+      ctx.moveTo(X(x), X(0.86))
+      ctx.lineTo(X(x), X(top))
+      ctx.lineTo(X(x + w / 2), X(top - roof))
+      ctx.lineTo(X(x + w), X(top))
+      ctx.lineTo(X(x + w), X(0.86))
+    }
+    outline(ctx, s, () => {
+      tower(0.12, 0.14, 0.42, 0.14)
+      ctx.moveTo(X(0.74), X(0.86))
+      tower(0.74, 0.14, 0.42, 0.14)
+    }, 0.022)
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.26), X(0.86))
+      ctx.lineTo(X(0.26), X(0.5))
+      ctx.lineTo(X(0.74), X(0.5))
+      ctx.lineTo(X(0.74), X(0.86))
+    }, 0.022)
+    outline(ctx, s, () => tower(0.4, 0.2, 0.3, 0.16), 0.022)
+    // flags
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.5), X(0.14))
+      ctx.lineTo(X(0.5), X(0.06))
+      ctx.lineTo(X(0.58), X(0.09))
+      ctx.lineTo(X(0.5), X(0.12))
+      ctx.moveTo(X(0.19), X(0.28))
+      ctx.lineTo(X(0.19), X(0.21))
+      ctx.lineTo(X(0.25), X(0.24))
+      ctx.lineTo(X(0.19), X(0.27))
+      ctx.moveTo(X(0.81), X(0.28))
+      ctx.lineTo(X(0.81), X(0.21))
+      ctx.lineTo(X(0.87), X(0.24))
+      ctx.lineTo(X(0.81), X(0.27))
+    }, 0.009)
+    // gate
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.43), X(0.86))
+      ctx.lineTo(X(0.43), X(0.72))
+      ctx.arc(X(0.5), X(0.72), X(0.07), Math.PI, 0)
+      ctx.lineTo(X(0.57), X(0.86))
+    }, 0.018)
+    // windows
+    detail(ctx, s, () => {
+      for (const [x, y] of [[0.19, 0.56], [0.81, 0.56], [0.5, 0.4], [0.33, 0.6], [0.67, 0.6]] as const) {
+        ctx.moveTo(X(x - 0.022), X(y + 0.05))
+        ctx.lineTo(X(x - 0.022), X(y))
+        ctx.arc(X(x), X(y), X(0.022), Math.PI, 0)
+        ctx.lineTo(X(x + 0.022), X(y + 0.05))
+        ctx.closePath()
+      }
+    }, 0.009)
+    // ground line
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.06), X(0.86))
+      ctx.lineTo(X(0.94), X(0.86))
+    }, 0.02)
+  } else if (template === 'crown') {
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.16), X(0.7))
+      ctx.lineTo(X(0.12), X(0.3))
+      ctx.lineTo(X(0.31), X(0.48))
+      ctx.lineTo(X(0.5), X(0.2))
+      ctx.lineTo(X(0.69), X(0.48))
+      ctx.lineTo(X(0.88), X(0.3))
+      ctx.lineTo(X(0.84), X(0.7))
+      ctx.closePath()
+    }, 0.028)
+    outline(ctx, s, () => {
+      ctx.moveTo(X(0.15), X(0.7))
+      ctx.lineTo(X(0.85), X(0.7))
+      ctx.lineTo(X(0.85), X(0.8))
+      ctx.lineTo(X(0.15), X(0.8))
+      ctx.closePath()
+    }, 0.022)
+    // jewels
+    outline(ctx, s, () => {
+      ctx.arc(X(0.12), X(0.28), X(0.035), 0, Math.PI * 2)
+      ctx.moveTo(X(0.535), X(0.18))
+      ctx.arc(X(0.5), X(0.18), X(0.035), 0, Math.PI * 2)
+      ctx.moveTo(X(0.915), X(0.28))
+      ctx.arc(X(0.88), X(0.28), X(0.035), 0, Math.PI * 2)
+    }, 0.012)
+    detail(ctx, s, () => {
+      ctx.moveTo(X(0.5), X(0.44))
+      ctx.lineTo(X(0.56), X(0.52))
+      ctx.lineTo(X(0.5), X(0.6))
+      ctx.lineTo(X(0.44), X(0.52))
+      ctx.closePath()
+      ctx.moveTo(X(0.33), X(0.75))
+      ctx.arc(X(0.3), X(0.75), X(0.025), 0, Math.PI * 2)
+      ctx.moveTo(X(0.73), X(0.75))
+      ctx.arc(X(0.7), X(0.75), X(0.025), 0, Math.PI * 2)
+    }, 0.01)
   } else {
     // bunny critter
     for (const [ex, tilt] of [[0.4, -0.15], [0.6, 0.15]] as const) {

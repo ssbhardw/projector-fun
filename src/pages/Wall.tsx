@@ -4,7 +4,7 @@ import { toCanvas } from 'qrcode'
 import { presetName } from '../shared/presets'
 import type { Mode, WorldId } from '../shared/types'
 import { sfx } from '../audio/sfx'
-import { kidVoice, phrases } from '../audio/voice'
+import { buddyPhrase, kidVoice, phrases } from '../audio/voice'
 import { appHref } from '../shared/paths'
 import { resolveRoom, useRoom } from '../sync/useRoom'
 import { WorldStage } from '../wall/WorldStage'
@@ -15,7 +15,7 @@ import { StarPick } from '../draw/StarPick'
 import { readStars, writeStars } from '../shared/stars'
 
 const MODES: Mode[] = ['worlds', 'adventure', 'marble']
-const WORLDS: WorldId[] = ['ocean', 'space', 'jungle']
+const WORLDS: WorldId[] = ['ocean', 'space', 'jungle', 'pokemon', 'disney']
 
 export function Wall() {
   const room = useMemo(() => resolveRoom('wall'), [])
@@ -39,8 +39,15 @@ export function Wall() {
   const onCritterTap = (hit: { id: string; x: number; y: number } | null) => {
     if (!hit) return
     taps.current += 1
-    sfx.giggle()
-    kidVoice.say(phrases.giggleTap())
+    if (hit.id.startsWith('buddy:')) {
+      // World buddy: says its own name, happy animation already started in the scene.
+      sfx.giggle()
+      sfx.sparkle()
+      kidVoice.say(buddyPhrase(hit.id.slice(6)))
+    } else {
+      sfx.giggle()
+      kidVoice.say(phrases.giggleTap())
+    }
     setGiggle({ x: hit.x, y: hit.y, key: taps.current })
     window.clearTimeout(giggleTimer.current)
     giggleTimer.current = window.setTimeout(() => setGiggle(null), 1400)
@@ -176,7 +183,11 @@ export function Wall() {
         ? 'Ocean Aquarium'
         : state.world === 'space'
           ? 'Outer Space'
-          : 'Dinosaur Jungle'
+          : state.world === 'pokemon'
+            ? 'Pokemon Meadow'
+            : state.world === 'disney'
+              ? 'Disney Castle'
+              : 'Dinosaur Jungle'
       : state.mode === 'adventure'
         ? 'Draw-to-Solve'
         : presetName(state.preset)

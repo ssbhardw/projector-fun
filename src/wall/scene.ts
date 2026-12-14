@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import type { Creature, WorldId } from '../shared/types'
 import { buildCreature, tickCreature } from './creatures'
 import { disposeObject, makeTexture, textureFromURL } from './paint'
+import { buildDisney, buildPokemon, reactBuddy, type ThemeEnv, type Particles } from './themeWorlds'
 
 interface Env {
   tick: (time: number, dt: number) => void
@@ -18,6 +19,8 @@ export interface WorldApi {
   tapAt: (clientX: number, clientY: number, time?: number) => { id: string; x: number; y: number } | null
   /** Screen positions of visible creatures (for tests). */
   creatureSpots: () => Array<{ id: string; x: number; y: number }>
+  /** Screen positions of tappable world buddies (Pokemon / Disney characters), for tests. */
+  buddySpots: () => Array<{ id: string; name: string; x: number; y: number }>
 }
 
 export function createWorld(host: HTMLElement): WorldApi {
@@ -94,6 +97,18 @@ export function createWorld(host: HTMLElement): WorldApi {
       hemi.color.set(0xd8ffb0)
       hemi.groundColor.set(0x2f6b22)
       env = buildJungle(envRoot)
+    } else if (world === 'pokemon') {
+      scene.background = new THREE.Color(0x9fd8f5)
+      scene.fog = null
+      hemi.color.set(0xffffff)
+      hemi.groundColor.set(0x6aa84f)
+      env = buildPokemon(envRoot)
+    } else if (world === 'disney') {
+      scene.background = new THREE.Color(0x2a2266)
+      scene.fog = null
+      hemi.color.set(0xe0d4ff)
+      hemi.groundColor.set(0x4a3a8c)
+      env = buildDisney(envRoot)
     } else {
       scene.background = new THREE.Color(0x0478b8)
       scene.fog = new THREE.Fog(0x0478b8, 16, 36)
@@ -179,7 +194,7 @@ export function createWorld(host: HTMLElement): WorldApi {
   }
 
   const raycaster = new THREE.Raycaster()
-  const project = (group: THREE.Group) => {
+  const project = (group: THREE.Object3D) => {
     const v = new THREE.Vector3()
     group.getWorldPosition(v)
     v.project(camera)
@@ -208,14 +223,40 @@ export function createWorld(host: HTMLElement): WorldApi {
       }
       group = best?.g ?? null
     }
+    const theme = env as (Env & Partial<ThemeEnv> & { particles?: Particles }) | null
+    const buddies = theme?.buddies ?? []
+    if (buddies.length) {
+      const buddyHits = raycaster.intersectObjects(buddies, true)
+      let buddy: THREE.Object3D | null = buddyHits.length ? buddyHits[0].object : null
+      while (buddy && typeof buddy.userData.buddy !== 'string') buddy = buddy.parent
+      if (!buddy) {
+        let best: { b: THREE.Object3D; d: number } | null = null
+        for (const b of buddies) {
+          const p = project(b)
+          const d = Math.hypot(p.x - clientX, p.y - clientY)
+          if (d < Math.min(rect.width, rect.height) * 0.09 && (!best || d < best.d)) best = { b, d }
+        }
+        buddy = best?.b ?? null
+      }
+      // Prefer a buddy only when the tap lands on it directly, or when no kid drawing was hit.
+      if (buddy && (buddyHits.length || !group)) {
+        if (theme?.particles) reactBuddy(buddy, time, theme.particles)
+        return { id: 'buddy:' + String(buddy.userData.buddy), ...project(buddy) }
+      }
+    }
     if (!group) return null
     group.userData.danceStart = time
     group.userData.danceUntil = time + 2.2
     return { id: String(group.userData.cid), ...project(group as THREE.Group) }
   }
 
+  function buddySpots() {
+    const theme = env as (Env & Partial<ThemeEnv>) | null
+    return (theme?.buddies ?? []).map((b) => ({ id: String(b.userData.buddy), name: String(b.userData.name), ...project(b) }))
+  }
+
   setWorld('ocean')
-  return { setWorld, syncCreatures, tick, resize, dispose, tapAt, creatureSpots }
+  return { setWorld, syncCreatures, tick, resize, dispose, tapAt, creatureSpots, buddySpots }
 }
 
 function lambert(color: number) {

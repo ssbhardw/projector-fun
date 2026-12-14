@@ -82,3 +82,26 @@ export const phrases = {
   close: () => pick<Phrase>([['Ooh, so close!', 'Try again!'], ['So close!', 'You can do it! Try again!'], ['Ooh, almost!', 'Try again!']]),
   next: () => pick<Phrase>([['Here we go!'], ['Ready? Go!'], ['A new adventure!']]),
 }
+
+/** What each world buddy says when tapped (short, sing-song, repeated). */
+const BUDDY_LINES: Record<string, Phrase[]> = {
+  pikachu: [['Pika! Pika!'], ['Pikachu! Pika pika!']],
+  charmander: [['Char! Charmander!'], ['Charmander!']],
+  squirtle: [['Squirtle! Squirtle!'], ['Squirtle squirt!']],
+  bulbasaur: [['Bulba! Bulbasaur!'], ['Bulbasaur!']],
+  jigglypuff: [['Jiggly! Jigglypuff!'], ['Jigglypuff! Puff!']],
+  eevee: [['Eevee! Vee! Vee!'], ['Eevee!']],
+  psyduck: [['Psyduck! Psy-yi-yi!'], ['Psyduck!']],
+  pokeball: [['Pop! You found a friend!'], ['Pop! Ta-da!']],
+  mickey: [['Oh boy! Hiya, pal!'], ['Ha ha! Mickey!']],
+  minnie: [['Hi! Hee hee!'], ['Minnie says hi!']],
+  elsa: [['Let it snow! Snow, snow!'], ['Ooh, snowflakes!']],
+  olaf: [['Hi! I like warm hugs!'], ['Warm hugs! Hooray!']],
+  stitch: [['Aloha! Hee hee!'], ['Boing! Aloha!']],
+  moana: [['Aww! Yay! Aloha!'], ['Moana says aloha!']],
+}
+
+export function buddyPhrase(id: string): Phrase {
+  const lines = BUDDY_LINES[id]
+  return lines ? pick(lines) : phrases.giggleTap()
+}

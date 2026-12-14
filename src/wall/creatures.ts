@@ -13,6 +13,8 @@ export interface CreatureAnim {
   hop: number
 }
 
+const GROUND_KINDS = new Set<CreatureKind>(['pikachu', 'pokeball', 'charmander', 'squirtle', 'mickey', 'olaf'])
+
 const MOTION: Record<CreatureKind, Omit<CreatureAnim, 'phase' | 'baseY' | 'dir'>> = {
   fish: { kind: 'fish', speed: 1.35, wave: 0.22, waveSpeed: 7.2, bob: 0.32, hop: 0 },
   shark: { kind: 'shark', speed: 1.9, wave: 0.28, waveSpeed: 8.4, bob: 0.22, hop: 0 },
@@ -22,6 +24,14 @@ const MOTION: Record<CreatureKind, Omit<CreatureAnim, 'phase' | 'baseY' | 'dir'>
   planet: { kind: 'planet', speed: 0.38, wave: 0, waveSpeed: 1, bob: 0.18, hop: 0 },
   dino: { kind: 'dino', speed: 0.82, wave: 0.05, waveSpeed: 5, bob: 0, hop: 0.32 },
   critter: { kind: 'critter', speed: 1.05, wave: 0.07, waveSpeed: 6, bob: 0, hop: 0.42 },
+  pikachu: { kind: 'pikachu', speed: 1.15, wave: 0.05, waveSpeed: 6, bob: 0, hop: 0.4 },
+  pokeball: { kind: 'pokeball', speed: 0.9, wave: 0.04, waveSpeed: 4, bob: 0, hop: 0.5 },
+  charmander: { kind: 'charmander', speed: 1.0, wave: 0.06, waveSpeed: 5.5, bob: 0, hop: 0.34 },
+  squirtle: { kind: 'squirtle', speed: 0.85, wave: 0.05, waveSpeed: 5, bob: 0, hop: 0.3 },
+  mickey: { kind: 'mickey', speed: 1.0, wave: 0.04, waveSpeed: 5, bob: 0, hop: 0.36 },
+  olaf: { kind: 'olaf', speed: 0.8, wave: 0.04, waveSpeed: 4.5, bob: 0, hop: 0.3 },
+  castle: { kind: 'castle', speed: 0.6, wave: 0.02, waveSpeed: 3, bob: 0.3, hop: 0 },
+  crown: { kind: 'crown', speed: 0.7, wave: 0.02, waveSpeed: 3, bob: 0.35, hop: 0 },
 }
 
 
@@ -200,7 +210,7 @@ export function buildCreature(kind: CreatureKind, texture: THREE.Texture, seed =
     group.userData.bubbleMouth = width * 0.42
   }
 
-  const ground = kind === 'dino' || kind === 'critter'
+  const ground = kind === 'dino' || kind === 'critter' || GROUND_KINDS.has(kind)
   const high = kind === 'rocket' || kind === 'ufo' || kind === 'planet'
   const motion = MOTION[kind]
   const anim: CreatureAnim = {
