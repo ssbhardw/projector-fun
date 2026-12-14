@@ -1,0 +1,16 @@
+{
+  "appId": "com.projectorfun.app",
+  "appName": "Projector Fun",
+  "webDir": "dist",
+  "android": {
+    "path": "android",
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#1b1140"
+  },
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "projector-fun",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx server/index.ts",
+    "build": "tsc --noEmit && vite build",
+    "build:web": "VITE_BASE=/functions/v1/web/ npm run build && node scripts/pack-web.mjs",
+    "build:pages": "VITE_BASE=/projector-fun/ npm run build && node scripts/pages-fallback.mjs",
+    "typecheck": "tsc --noEmit",
+    "start": "NODE_ENV=production tsx server/index.ts",
+    "preview": "npm run build && npm run start"
+  },
+  "dependencies": {
+    "@fontsource/fredoka": "^5.2.8",
+    "@supabase/supabase-js": "^2.89.0",
+    "express": "^4.21.2",
+    "matter-js": "^0.20.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.180.0",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/matter-js": "^0.20.0",
+    "@types/node": "^22.15.0",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.187.0",
+    "@types/ws": "^8.18.1",
+    "@vitejs/plugin-react": "^5.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0"
+  }
+}

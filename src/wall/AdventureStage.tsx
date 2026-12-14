@@ -1,0 +1,141 @@
+import { useEffect, useRef, useState } from 'react'
+import type { Stroke } from '../shared/types'
+import { levelAt } from '../shared/levels'
+import type { Stars } from '../shared/stars'
+import { paintLevel } from '../puzzle/paintLevel'
+import { sfx } from '../audio/sfx'
+import { startPuzzle } from './puzzleRun'
+
+export function AdventureStage({
+  index,
+  strokes,
+  fails,
+  stars,
+  phase,
+  onResult,
+  onNext,
+}: {
+  index: number
+  strokes: Stroke[]
+  fails: number
+  stars: Stars
+  phase: 'prompt' | 'celebrate'
+  onResult: (result: 'fail' | 'success') => void
+  onNext: () => void
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const failsRef = useRef(fails)
+  failsRef.current = fails
+  const onResultRef = useRef(onResult)
+  onResultRef.current = onResult
+  const level = levelAt(index, stars)
+  const strokeKey = strokes.map((stroke) => stroke.id).join(',')
+  const [poof, setPoof] = useState(false)
+  const prevFails = useRef(fails)
+  useEffect(() => {
+    if (fails > prevFails.current) {
+      setPoof(true)
+      sfx.poof()
+      const timer = window.setTimeout(() => setPoof(false), 800)
+      prevFails.current = fails
+      return () => window.clearTimeout(timer)
+    }
+    prevFails.current = fails
+  }, [fails])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    if (phase === 'celebrate' || strokes.length === 0) {
+      let raf = 0
+      let alive = true
+      const paint = (time: number) => {
+        if (!alive) return
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+        const width = Math.max(1, Math.floor((canvas.clientWidth || 1600) * dpr))
+        const height = Math.max(1, Math.floor((canvas.clientHeight || 900) * dpr))
+        canvas.width = width
+        canvas.height = height
+        const ctx = canvas.getContext('2d')
+        if (ctx) {
+          const waiting = phase !== 'celebrate'
+          paintLevel(
+            ctx,
+            width,
+            height,
+            level,
+            strokes,
+            waiting
+              ? { x: level.start.x, y: level.start.y, face: 'happy', angle: 0 }
+              : { x: level.goalAt.x, y: level.goalAt.y, face: 'wow', angle: 0 },
+            fails,
+            [],
+            time,
+          )
+        }
+        canvas.dataset.outcome = phase === 'celebrate' ? 'win' : 'wait'
+        canvas.dataset.scene = level.id
+        if (level.movers?.length) raf = requestAnimationFrame(paint)
+      }
+      paint(performance.now())
+      return () => {
+        alive = false
+        cancelAnimationFrame(raf)
+      }
+    }
+    let reported = false
+    const game = startPuzzle(canvas, level, strokes, {
+      fails: () => failsRef.current,
+      onFail: () => {
+        if (reported) return
+        reported = true
+        onResultRef.current('fail')
+      },
+      onSuccess: () => {
+        reported = true
+        onResultRef.current('success')
+      },
+    })
+    return () => game.stop()
+    // strokes are read when the attempt starts; fails update through a ref
+  }, [level, phase, strokeKey])
+
+  return (
+    <div className="adventure puzzle-stage" data-testid="adventure-stage" data-scene={level.id}>
+      <canvas ref={canvasRef} className="puzzle-canvas" data-testid="puzzle-canvas" />
+      {poof && (
+        <div className="poof" data-testid="poof" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+      )}
+      {phase === 'celebrate' && (
+        <>
+          <div className="confetti" aria-hidden="true">
+            {Array.from({ length: 16 }, (_, index) => (
+              <i
+                key={index}
+                style={{
+                  left: `${(index * 17) % 100}%`,
+                  background: ['#ff5d73', '#ffd166', '#7ae582', '#3ec6ff', '#b388ff', '#ff8fab'][index % 6],
+                  animationDelay: `${-index * 0.14}s`,
+                  width: index % 2 ? 18 : 12,
+                  height: 28,
+                }}
+              />
+            ))}
+          </div>
+          <div className="yay" data-testid="yay">
+            <span className="yay-star" aria-hidden="true">★</span>
+          </div>
+          <button className="chunky next-wall pic-next" type="button" onClick={onNext} data-testid="next-adventure" aria-label="Next adventure">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M12 32h32M32 16l16 16-16 16" fill="none" stroke="#24160f" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </>
+      )}
+    </div>
+  )
+}

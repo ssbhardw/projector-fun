@@ -1,0 +1,10 @@
+node_modules
+dist
+supabase/functions/web/bundle.json
+.DS_Store
+*.local
+.vite
+.capacitor
+android
+ios
+*.tsbuildinfo
