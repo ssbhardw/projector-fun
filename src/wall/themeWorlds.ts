@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { makeTexture } from './paint'
-import { buddyTexture, pokeballTexture, type BuddyId } from './buddyArt'
+import { buddyTexture, surpriseFlowerTexture, type BuddyId } from './buddyArt'
 
 export interface ThemeEnv {
   tick: (time: number, dt: number) => void
@@ -35,7 +35,7 @@ function canvasTexture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
   return texture
 }
 
-function particleTexture(kind: 'star' | 'snow' | 'spark'): THREE.CanvasTexture {
+function particleTexture(kind: 'star' | 'snow' | 'spark' | 'heart'): THREE.CanvasTexture {
   return makeTexture(64, (ctx, s) => {
     if (kind === 'snow') {
       // pale blue halo so the flakes read on light backgrounds too
@@ -51,6 +51,22 @@ function particleTexture(kind: 'star' | 'snow' | 'spark'): THREE.CanvasTexture {
         ctx.stroke()
       }
       }
+      return
+    }
+    if (kind === 'heart') {
+      const x = s / 2
+      const y = s * 0.55
+      const k = s * 0.36
+      ctx.beginPath()
+      ctx.moveTo(x, y + k)
+      ctx.bezierCurveTo(x - k * 1.5, y + k * 0.1, x - k * 0.9, y - k, x, y - k * 0.3)
+      ctx.bezierCurveTo(x + k * 0.9, y - k, x + k * 1.5, y + k * 0.1, x, y + k)
+      ctx.closePath()
+      ctx.fillStyle = '#ff6f9c'
+      ctx.fill()
+      ctx.lineWidth = 4
+      ctx.strokeStyle = '#c2406c'
+      ctx.stroke()
       return
     }
     const g = ctx.createRadialGradient(s / 2, s / 2, 1, s / 2, s / 2, s / 2)
@@ -73,18 +89,19 @@ interface Particle {
 
 export class Particles {
   list: Particle[] = []
+  rainbows: { sprite: THREE.Sprite; life: number }[] = []
   root: THREE.Group
   textures: THREE.Texture[]
   constructor(root: THREE.Group) {
     this.root = root
-    this.textures = [particleTexture('star'), particleTexture('snow'), particleTexture('spark')]
+    this.textures = [particleTexture('star'), particleTexture('snow'), particleTexture('spark'), particleTexture('heart')]
   }
-  burst(x: number, y: number, kind: 0 | 1 | 2, count: number, speed = 1.6) {
+  burst(x: number, y: number, kind: 0 | 1 | 2 | 3, count: number, speed = 1.6) {
     for (let i = 0; i < count; i += 1) {
       const sprite = new THREE.Sprite(
         new THREE.SpriteMaterial({ map: this.textures[kind], transparent: true, depthWrite: false, depthTest: false }),
       )
-      const size = kind === 1 ? 0.36 : 0.3
+      const size = kind === 1 ? 0.36 : kind === 3 ? 0.42 : 0.3
       sprite.scale.setScalar(size)
       sprite.position.set(x, y, 2)
       sprite.renderOrder = 20
@@ -102,6 +119,17 @@ export class Particles {
     }
   }
   tick(dt: number) {
+    for (let i = this.rainbows.length - 1; i >= 0; i -= 1) {
+      const r = this.rainbows[i]
+      r.life += dt
+      const m = r.sprite.material as THREE.SpriteMaterial
+      m.opacity = r.life < 0.3 ? r.life / 0.3 : Math.max(0, 1 - (r.life - 1.6) / 0.9)
+      if (r.life >= 2.5) {
+        this.root.remove(r.sprite)
+        m.dispose()
+        this.rainbows.splice(i, 1)
+      }
+    }
     for (let i = this.list.length - 1; i >= 0; i -= 1) {
       const p = this.list[i]
       p.life += dt
@@ -203,15 +231,41 @@ function animateBuddy(group: THREE.Group, time: number, particles: Particles) {
   void particles
 }
 
+function rainbowTexture(): THREE.CanvasTexture {
+  return makeTexture(256, (ctx, s) => {
+    const colors = ['#ff6b6b', '#ffa94d', '#ffe066', '#69db7c', '#4dabf7', '#b197fc']
+    ctx.lineWidth = s * 0.045
+    colors.forEach((c, i) => {
+      ctx.strokeStyle = c
+      ctx.beginPath()
+      ctx.arc(s / 2, s * 0.92, s * (0.46 - i * 0.05), Math.PI, Math.PI * 2)
+      ctx.stroke()
+    })
+  })
+}
+
+let rainbowTex: THREE.CanvasTexture | null = null
+
 export function reactBuddy(group: THREE.Object3D, time: number, particles: Particles) {
   group.userData.reactStart = time
   const spec = group.userData.spec as BuddySpec | undefined
   const p = new THREE.Vector3()
   group.getWorldPosition(p)
   const size = spec?.size ?? 2
-  if (group.userData.buddy === 'elsa') particles.burst(p.x, p.y + size * 0.6, 1, 22, 1.8)
-  else if (group.userData.buddy === 'pokeball') particles.burst(p.x, p.y + size * 0.5, 0, 18, 2.2)
-  else particles.burst(p.x, p.y + size * 0.7, 2, 10, 1.4)
+  const id = group.userData.buddy
+  if (id === 'surpriseflower') particles.burst(p.x, p.y + size * 0.6, 0, 18, 2.2)
+  else if (id === 'bramble') particles.burst(p.x + size * 0.25, p.y + size * 0.75, 3, 9, 1.1)
+  else if (id === 'flutter') particles.burst(p.x, p.y + size * 0.7, 2, 22, 1.8)
+  else if (id === 'luna') {
+    if (!rainbowTex) rainbowTex = rainbowTexture()
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: rainbowTex, transparent: true, depthWrite: false, depthTest: false }))
+    sprite.scale.set(size * 1.9, size * 1.9, 1)
+    sprite.position.set(p.x, p.y + size * 0.75, 0.3)
+    sprite.renderOrder = 15
+    particles.root.add(sprite)
+    particles.rainbows.push({ sprite, life: 0 })
+    particles.burst(p.x, p.y + size * 0.9, 0, 10, 1.6)
+  } else particles.burst(p.x, p.y + size * 0.7, 2, 10, 1.4)
 }
 
 function tree(root: THREE.Group, x: number, z: number, h: number, shade: number) {
@@ -231,7 +285,7 @@ function tree(root: THREE.Group, x: number, z: number, h: number, shade: number)
   return g
 }
 
-export function buildPokemon(root: THREE.Group): ThemeEnv & { particles: Particles } {
+export function buildMeadow(root: THREE.Group): ThemeEnv & { particles: Particles } {
   const textures: THREE.Texture[] = []
   const sky = makeTexture(512, (ctx, s) => {
     const g = ctx.createLinearGradient(0, 0, 0, s)
@@ -320,13 +374,12 @@ export function buildPokemon(root: THREE.Group): ThemeEnv & { particles: Particl
   textures.push(...particles.textures)
 
   const specs: BuddySpec[] = [
-    { id: 'bulbasaur', name: 'Bulbasaur', x: -7.6, y: -3.3, size: 2.3, move: 'bob', react: 'dance', z: 0.2 },
-    { id: 'charmander', name: 'Charmander', x: -5.1, y: -2.6, size: 2.4, move: 'sway', react: 'jump' },
-    { id: 'eevee', name: 'Eevee', x: -2.6, y: -3.4, size: 2.3, move: 'hop', react: 'bounce' },
-    { id: 'pikachu', name: 'Pikachu', x: 0, y: -2.5, size: 2.7, move: 'hop', react: 'jump' },
-    { id: 'squirtle', name: 'Squirtle', x: 2.7, y: -3.4, size: 2.3, move: 'bob', react: 'dance' },
-    { id: 'jigglypuff', name: 'Jigglypuff', x: 5.2, y: -2.6, size: 2.2, move: 'float', react: 'bounce' },
-    { id: 'psyduck', name: 'Psyduck', x: 7.6, y: -3.3, size: 2.3, move: 'sway', react: 'spin' },
+    { id: 'pip', name: 'Pip', x: -7.4, y: -3.3, size: 2.3, move: 'hop', react: 'jump', z: 0.2 },
+    { id: 'fern', name: 'Fern', x: -4.5, y: -2.8, size: 2.5, move: 'sway', react: 'dance' },
+    { id: 'nimbus', name: 'Nimbus', x: -1.5, y: -1.6, size: 2.4, move: 'float', react: 'bounce' },
+    { id: 'morel', name: 'Morel', x: 1.5, y: -3.2, size: 2.5, move: 'bob', react: 'bounce' },
+    { id: 'pebble', name: 'Pebble', x: 4.5, y: -3.4, size: 2.4, move: 'bob', react: 'dance' },
+    { id: 'lumi', name: 'Lumi', x: 7.4, y: -2.2, size: 2.2, move: 'float', react: 'spin' },
   ]
   const buddies: THREE.Object3D[] = []
   for (const spec of specs) {
@@ -335,9 +388,9 @@ export function buildPokemon(root: THREE.Group): ThemeEnv & { particles: Particl
     buddies.push(b)
   }
 
-  // Poké Ball (interactive)
-  const closed = canvasTexture(pokeballTexture(false))
-  const opened = canvasTexture(pokeballTexture(true))
+  // Surprise Flower (interactive)
+  const closed = canvasTexture(surpriseFlowerTexture(false))
+  const opened = canvasTexture(surpriseFlowerTexture(true))
   textures.push(closed, opened)
   const ball = new THREE.Group()
   const ballMat = new THREE.MeshBasicMaterial({ map: closed, transparent: true, depthWrite: false })
@@ -346,11 +399,11 @@ export function buildPokemon(root: THREE.Group): ThemeEnv & { particles: Particl
   ballMesh.name = 'art'
   ball.add(ballMesh)
   ball.position.set(-6.5, -4.35, 0.9)
-  ball.userData.buddy = 'pokeball'
-  ball.userData.name = 'Poké Ball'
+  ball.userData.buddy = 'surpriseflower'
+  ball.userData.name = 'Surprise Flower'
   ball.userData.reactStart = -100
   ball.userData.phase = 0
-  ball.userData.spec = { id: 'pikachu', name: 'Poké Ball', x: 0, y: 0, size: 1.3, move: 'bob', react: 'bounce' } satisfies BuddySpec
+  ball.userData.spec = { id: 'pip', name: 'Surprise Flower', x: 0, y: 0, size: 1.3, move: 'bob', react: 'bounce' } satisfies BuddySpec
   root.add(ball)
   buddies.push(ball)
 
@@ -401,7 +454,7 @@ export function buildPokemon(root: THREE.Group): ThemeEnv & { particles: Particl
         animateBuddy(b as THREE.Group, time, particles)
         // gentle wander
         const spec = b.userData.spec as BuddySpec
-        if (b.userData.buddy !== 'pokeball') {
+        if (b.userData.buddy !== 'surpriseflower') {
           b.position.x = spec.x + Math.sin(time * 0.25 + Number(b.userData.phase)) * 0.35
         }
       }
@@ -419,7 +472,7 @@ export function buildPokemon(root: THREE.Group): ThemeEnv & { particles: Particl
   }
 }
 
-export function buildDisney(root: THREE.Group): ThemeEnv & { particles: Particles } {
+export function buildCastle(root: THREE.Group): ThemeEnv & { particles: Particles } {
   const textures: THREE.Texture[] = []
   const sky = makeTexture(1024, (ctx, s) => {
     const g = ctx.createLinearGradient(0, 0, 0, s)
@@ -576,12 +629,12 @@ export function buildDisney(root: THREE.Group): ThemeEnv & { particles: Particle
   const fireworks: { next: number } = { next: 1.5 }
 
   const specs: BuddySpec[] = [
-    { id: 'stitch', name: 'Stitch', x: -7.6, y: -3.3, size: 2.3, move: 'bob', react: 'bounce' },
-    { id: 'mickey', name: 'Mickey', x: -4.8, y: -3.2, size: 2.5, move: 'hop', react: 'wave' },
-    { id: 'elsa', name: 'Elsa', x: -2.2, y: -3.2, size: 3.0, move: 'sway', react: 'snow' },
-    { id: 'olaf', name: 'Olaf', x: 0.8, y: -3.3, size: 2.7, move: 'bob', react: 'hug' },
-    { id: 'minnie', name: 'Minnie', x: 3.8, y: -3.2, size: 2.5, move: 'hop', react: 'wave' },
-    { id: 'moana', name: 'Moana', x: 6.8, y: -3.2, size: 3.0, move: 'sway', react: 'dance' },
+    { id: 'bramble', name: 'Bramble', x: -7.6, y: -3.3, size: 2.4, move: 'bob', react: 'bounce' },
+    { id: 'flutter', name: 'Flutter', x: -4.8, y: -2.6, size: 2.5, move: 'float', react: 'sparkle' },
+    { id: 'pippin', name: 'Pippin', x: -2.2, y: -3.2, size: 2.9, move: 'hop', react: 'jump' },
+    { id: 'luna', name: 'Luna', x: 0.8, y: -3.3, size: 2.9, move: 'bob', react: 'dance' },
+    { id: 'orin', name: 'Orin', x: 3.8, y: -2.6, size: 2.5, move: 'float', react: 'wave' },
+    { id: 'rosalind', name: 'Rosalind', x: 6.8, y: -3.2, size: 3.0, move: 'sway', react: 'spin' },
   ]
   const buddies: THREE.Object3D[] = []
   for (const spec of specs) {

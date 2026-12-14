@@ -156,96 +156,87 @@ export function Pic({ name }: { name: string }) {
           <path d="M28.5 39.5 Q32 42.5 35.5 39.5" fill="none" stroke="#24160f" strokeWidth="1.5" strokeLinecap="round" />
         </>
       )}
-      {name === 'pokemon' && (
+      {name === 'meadow' && (
         <>
-          <circle cx="32" cy="32" r="24" fill="#fff" stroke="#24160f" strokeWidth="3" />
-          <path d="M8 32a24 24 0 0 1 48 0z" fill="#ee3b3b" stroke="#24160f" strokeWidth="3" />
-          <path d="M8 32h16M40 32h16" stroke="#24160f" strokeWidth="4" />
-          <circle cx="32" cy="32" r="7" fill="#fff" stroke="#24160f" strokeWidth="3" />
+          <path d="M4 50c8-8 48-8 56 0v8H4z" fill="#7cc46a" stroke="#24160f" strokeWidth="2.5" strokeLinejoin="round" />
+          <circle cx="50" cy="16" r="7" fill="#ffe27a" stroke="#24160f" strokeWidth="2" />
+          <circle cx="30" cy="36" r="13" fill="#f7a183" stroke="#24160f" strokeWidth="2.5" />
+          <path d="M26 23q-1-4 1-6q0 3 2 4q1-4 5-4q-2 2-2 5" fill="#f28b6e" stroke="#24160f" strokeWidth="1.6" strokeLinejoin="round" />
+          <circle cx="25.5" cy="34" r="1.8" fill="#24160f" />
+          <circle cx="34.5" cy="34" r="1.8" fill="#24160f" />
+          <path d="M28 38.5h4l-2 2.5z" fill="#f2a93b" stroke="#24160f" strokeWidth="1" />
         </>
       )}
-      {name === 'disney' && (
+      {name === 'pip' && (
         <>
-          <rect x="16" y="30" width="32" height="24" fill="#f4e6f7" stroke="#24160f" strokeWidth="2.5" />
-          <rect x="8" y="24" width="9" height="30" fill="#f4e6f7" stroke="#24160f" strokeWidth="2.5" />
-          <rect x="47" y="24" width="9" height="30" fill="#f4e6f7" stroke="#24160f" strokeWidth="2.5" />
-          <path d="M6 24l6.5-12L19 24zM45 24l6.5-12L58 24zM26 18l6-12 6 12z" fill="#5b6fd6" stroke="#24160f" strokeWidth="2" strokeLinejoin="round" />
-          <rect x="28" y="18" width="8" height="12" fill="#f4e6f7" stroke="#24160f" strokeWidth="2.5" />
-          <path d="M27 54V44a5 5 0 0 1 10 0v10z" fill="#7a4a8c" stroke="#24160f" strokeWidth="2" />
-          <path d="M50 8l1.5 3.5L55 13l-3.5 1.5L50 18l-1.5-3.5L45 13l3.5-1.5z" fill="#ffd166" />
+          <ellipse cx="50" cy="33" rx="8" ry="3.2" transform="rotate(-25 50 33)" fill="#f28b6e" stroke="#24160f" strokeWidth="1.8" /><ellipse cx="51" cy="42" rx="8" ry="3.2" transform="rotate(20 51 42)" fill="#f28b6e" stroke="#24160f" strokeWidth="1.8" />
+          <circle cx="31" cy="36" r="17" fill="#f7a183" stroke="#24160f" strokeWidth="2.5" />
+          <ellipse cx="31" cy="41" rx="10" ry="9" fill="#fff0d8" />
+          <path d="M27 20q-2-5 1-7q0 3 2 5q2-5 6-5q-3 3-3 6" fill="#f28b6e" stroke="#24160f" strokeWidth="1.6" strokeLinejoin="round" />
+          <circle cx="25" cy="33" r="2.2" fill="#24160f" />
+          <circle cx="37" cy="33" r="2.2" fill="#24160f" />
+          <path d="M28.5 37h5l-2.5 3z" fill="#f2a93b" stroke="#24160f" strokeWidth="1" />
         </>
       )}
-      {name === 'pikachu' && (
+      {name === 'fern' && (
         <>
-          <path d="M18 20L10 4l14 8M42 18L54 4l-4 16" fill="#f7d23e" stroke="#24160f" strokeWidth="2.5" strokeLinejoin="round" />
-          <path d="M10 4l4 6M54 4l-3 6" stroke="#24160f" strokeWidth="5" strokeLinecap="round" />
-          <ellipse cx="32" cy="32" rx="20" ry="17" fill="#f7d23e" stroke="#24160f" strokeWidth="2.5" />
-          <circle cx="17" cy="37" r="4.5" fill="#e8453c" />
-          <circle cx="47" cy="37" r="4.5" fill="#e8453c" />
-          <circle cx="25" cy="30" r="3" fill="#24160f" />
-          <circle cx="39" cy="30" r="3" fill="#24160f" />
-          <path d="M28 38q2 2 4 0q2 2 4 0" fill="none" stroke="#24160f" strokeWidth="2" strokeLinecap="round" />
+          <path d="M40 48q13 0 14-12q0-6-4-7q0 9-10 12" fill="#7fb069" stroke="#24160f" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M25 24Q16 16 19 5q9 5 10 17M37 24q1-12 10-17q3 11-6 17" fill="#5d9a4e" stroke="#24160f" strokeWidth="2" strokeLinejoin="round" />
+          <ellipse cx="31" cy="46" rx="13" ry="11" fill="#7fb069" stroke="#24160f" strokeWidth="2.5" />
+          <ellipse cx="31" cy="31" rx="15" ry="12" fill="#7fb069" stroke="#24160f" strokeWidth="2.5" />
+          <ellipse cx="31" cy="35" rx="6" ry="4" fill="#f3f0d0" />
+          <circle cx="25.5" cy="30" r="2" fill="#24160f" />
+          <circle cx="36.5" cy="30" r="2" fill="#24160f" />
         </>
       )}
-      {name === 'pokeball' && (
+      {name === 'nimbus' && (
         <>
-          <circle cx="32" cy="32" r="22" fill="#fff" stroke="#24160f" strokeWidth="3" />
-          <path d="M10 32a22 22 0 0 1 44 0z" fill="#ee3b3b" stroke="#24160f" strokeWidth="3" />
-          <path d="M10 32h14M40 32h14" stroke="#24160f" strokeWidth="4" />
-          <circle cx="32" cy="32" r="6.5" fill="#fff" stroke="#24160f" strokeWidth="3" />
+          <path d="M12 40a8 8 0 0 1 3-15a10 10 0 0 1 18-6a11 11 0 0 1 19 6a8 8 0 0 1 1 15q-4 6-20 6t-21-6z" fill="#fbfbff" stroke="#24160f" strokeWidth="2.5" strokeLinejoin="round" />
+          <ellipse cx="32" cy="35" rx="11" ry="8" fill="#d9ccf0" stroke="#24160f" strokeWidth="1.5" />
+          <path d="M26 34q2.5 2.5 5 0M33 34q2.5 2.5 5 0" fill="none" stroke="#24160f" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M26 46v8M32 47v8M38 46v8" stroke="#6b5a7a" strokeWidth="2.5" strokeLinecap="round" />
         </>
       )}
-      {name === 'charmander' && (
+      {name === 'pebble' && (
         <>
-          <path d="M42 44q14 2 16-12" fill="none" stroke="#24160f" strokeWidth="7" strokeLinecap="round" />
-          <path d="M42 44q14 2 16-12" fill="none" stroke="#f28c28" strokeWidth="4" strokeLinecap="round" />
-          <path d="M58 32q-5-5 0-11q1 4 3 1q3-6 5-8q3 8-1 14q-2 4-7 4z" fill="#f26a1b" stroke="#24160f" strokeWidth="2" />
-          <ellipse cx="30" cy="44" rx="13" ry="13" fill="#f28c28" stroke="#24160f" strokeWidth="2.5" />
-          <circle cx="30" cy="24" r="17" fill="#f28c28" stroke="#24160f" strokeWidth="2.5" />
-          <circle cx="24" cy="22" r="5" fill="#fff" stroke="#24160f" strokeWidth="1.5" />
-          <circle cx="36" cy="22" r="5" fill="#fff" stroke="#24160f" strokeWidth="1.5" />
-          <circle cx="24.5" cy="22" r="2.6" fill="#3b7dd8" />
-          <circle cx="36.5" cy="22" r="2.6" fill="#3b7dd8" />
-          <path d="M25 31q5 4 10 0" fill="none" stroke="#24160f" strokeWidth="2" strokeLinecap="round" />
+          <path d="M32 4v6" stroke="#3f7336" strokeWidth="2" />
+          <circle cx="32" cy="6" r="3.5" fill="#ff8fb8" stroke="#24160f" strokeWidth="1.2" />
+          <path d="M12 46c0-26 40-26 40 0z" fill="#a7adb8" stroke="#24160f" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M12 46h40" stroke="#24160f" strokeWidth="2" />
+          <ellipse cx="22" cy="51" rx="6" ry="4" fill="#9ccf8a" stroke="#24160f" strokeWidth="2" />
+          <ellipse cx="42" cy="51" rx="6" ry="4" fill="#9ccf8a" stroke="#24160f" strokeWidth="2" />
+          <ellipse cx="32" cy="52" rx="9" ry="7" fill="#9ccf8a" stroke="#24160f" strokeWidth="2" />
+          <circle cx="29" cy="51" r="1.5" fill="#24160f" />
+          <circle cx="35" cy="51" r="1.5" fill="#24160f" />
         </>
       )}
-      {name === 'squirtle' && (
+      {name === 'bramble' && (
         <>
-          <ellipse cx="32" cy="42" rx="18" ry="15" fill="#f6d98a" stroke="#24160f" strokeWidth="2.5" />
-          <path d="M16 42h32" stroke="#b98c3a" strokeWidth="2" />
-          <circle cx="32" cy="22" r="16" fill="#8fd0ea" stroke="#24160f" strokeWidth="2.5" />
-          <circle cx="26" cy="21" r="5" fill="#fff" stroke="#24160f" strokeWidth="1.5" />
-          <circle cx="38" cy="21" r="5" fill="#fff" stroke="#24160f" strokeWidth="1.5" />
-          <circle cx="26.5" cy="21" r="2.6" fill="#7b3f1d" />
-          <circle cx="38.5" cy="21" r="2.6" fill="#7b3f1d" />
-          <path d="M27 29q5 4 10 0" fill="none" stroke="#24160f" strokeWidth="2" strokeLinecap="round" />
+          <path d="M20 38Q8 28 6 38q6-1 8 4q3-3 7 0M44 38q12-10 14 0q-6-1-8 4q-3-3-7 0" fill="#b7e3d6" stroke="#24160f" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M25 18q-3-7-1-12q4 5 5 10M39 18q3-7 1-12q-4 5-5 10" fill="#f4e3b8" stroke="#24160f" strokeWidth="1.6" strokeLinejoin="round" />
+          <ellipse cx="32" cy="46" rx="13" ry="12" fill="#4fb3a5" stroke="#24160f" strokeWidth="2.5" />
+          <ellipse cx="32" cy="48" rx="7" ry="7" fill="#ffd9b0" />
+          <ellipse cx="32" cy="27" rx="15" ry="12" fill="#4fb3a5" stroke="#24160f" strokeWidth="2.5" />
+          <ellipse cx="32" cy="32" rx="6" ry="3.5" fill="#ffd9b0" stroke="#24160f" strokeWidth="1.2" />
+          <circle cx="26" cy="25" r="3" fill="#fff" stroke="#24160f" strokeWidth="1.2" />
+          <circle cx="38" cy="25" r="3" fill="#fff" stroke="#24160f" strokeWidth="1.2" />
+          <circle cx="26.3" cy="25.3" r="1.5" fill="#2f6b4f" />
+          <circle cx="38.3" cy="25.3" r="1.5" fill="#2f6b4f" />
         </>
       )}
-      {name === 'mickey' && (
+      {name === 'rosalind' && (
         <>
-          <circle cx="15" cy="17" r="10" fill="#1c1c1c" />
-          <circle cx="49" cy="17" r="10" fill="#1c1c1c" />
-          <circle cx="32" cy="36" r="21" fill="#1c1c1c" />
-          <ellipse cx="32" cy="40" rx="15" ry="14" fill="#fff4e0" />
-          <ellipse cx="27" cy="33" rx="3.5" ry="7" fill="#fff" stroke="#24160f" strokeWidth="1.2" />
-          <ellipse cx="37" cy="33" rx="3.5" ry="7" fill="#fff" stroke="#24160f" strokeWidth="1.2" />
-          <ellipse cx="28" cy="35" rx="1.8" ry="3.5" fill="#24160f" />
-          <ellipse cx="36" cy="35" rx="1.8" ry="3.5" fill="#24160f" />
-          <ellipse cx="32" cy="43" rx="4.5" ry="3" fill="#1c1c1c" />
-          <path d="M26 47q6 5 12 0" fill="none" stroke="#24160f" strokeWidth="1.8" strokeLinecap="round" />
-        </>
-      )}
-      {name === 'olaf' && (
-        <>
-          <circle cx="32" cy="48" r="13" fill="#fff" stroke="#24160f" strokeWidth="2.5" />
-          <circle cx="32" cy="32" r="9" fill="#fff" stroke="#24160f" strokeWidth="2.5" />
-          <circle cx="32" cy="17" r="11" fill="#fff" stroke="#24160f" strokeWidth="2.5" />
-          <path d="M29 7L26 2M33 6V1M36 7l4-4" stroke="#6b4226" strokeWidth="1.8" strokeLinecap="round" />
-          <circle cx="28" cy="16" r="2" fill="#24160f" />
-          <circle cx="36" cy="16" r="2" fill="#24160f" />
-          <path d="M32 19l12 2l-12 2z" fill="#f28c28" stroke="#24160f" strokeWidth="1.2" />
-          <path d="M27 23q5 5 10 0" fill="none" stroke="#24160f" strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M23 31L12 26M41 31l11-5" stroke="#6b4226" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="32" cy="24" r="14" fill="#241a1a" />
+          <path d="M26 36h12q9 10 11 22H15q2-12 11-22z" fill="#e8618c" stroke="#24160f" strokeWidth="2.5" strokeLinejoin="round" />
+          <circle cx="32" cy="25" r="9" fill="#8d5a3b" stroke="#24160f" strokeWidth="1.8" />
+          <circle cx="23" cy="22" r="3.5" fill="#241a1a" />
+          <circle cx="41" cy="22" r="3.5" fill="#241a1a" />
+          <circle cx="29" cy="25" r="1.5" fill="#24160f" />
+          <circle cx="35" cy="25" r="1.5" fill="#24160f" />
+          <path d="M29.5 29q2.5 2 5 0" fill="none" stroke="#24160f" strokeWidth="1.4" strokeLinecap="round" />
+          <circle cx="26" cy="13" r="2.5" fill="#ffd1e3" stroke="#24160f" strokeWidth="1" />
+          <circle cx="32" cy="11" r="2.8" fill="#fff1a8" stroke="#24160f" strokeWidth="1" />
+          <circle cx="38" cy="13" r="2.5" fill="#ffd1e3" stroke="#24160f" strokeWidth="1" />
         </>
       )}
       {name === 'castle' && (

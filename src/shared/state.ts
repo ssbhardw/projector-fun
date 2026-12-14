@@ -16,7 +16,7 @@ import {
 } from './types'
 
 const MODES: Mode[] = ['worlds', 'adventure', 'marble']
-const WORLDS: WorldId[] = ['ocean', 'space', 'jungle', 'pokemon', 'disney']
+const WORLDS: WorldId[] = ['ocean', 'space', 'jungle', 'meadow', 'castle']
 const TEMPLATES: TemplateId[] = [...CREATURE_KINDS, 'free']
 const PIECES: PieceKind[] = ['ramp-left', 'ramp-right', 'bumper', 'spinner']
 

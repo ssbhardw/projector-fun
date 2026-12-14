@@ -85,20 +85,19 @@ export const phrases = {
 
 /** What each world buddy says when tapped (short, sing-song, repeated). */
 const BUDDY_LINES: Record<string, Phrase[]> = {
-  pikachu: [['Pika! Pika!'], ['Pikachu! Pika pika!']],
-  charmander: [['Char! Charmander!'], ['Charmander!']],
-  squirtle: [['Squirtle! Squirtle!'], ['Squirtle squirt!']],
-  bulbasaur: [['Bulba! Bulbasaur!'], ['Bulbasaur!']],
-  jigglypuff: [['Jiggly! Jigglypuff!'], ['Jigglypuff! Puff!']],
-  eevee: [['Eevee! Vee! Vee!'], ['Eevee!']],
-  psyduck: [['Psyduck! Psy-yi-yi!'], ['Psyduck!']],
-  pokeball: [['Pop! You found a friend!'], ['Pop! Ta-da!']],
-  mickey: [['Oh boy! Hiya, pal!'], ['Ha ha! Mickey!']],
-  minnie: [['Hi! Hee hee!'], ['Minnie says hi!']],
-  elsa: [['Let it snow! Snow, snow!'], ['Ooh, snowflakes!']],
-  olaf: [['Hi! I like warm hugs!'], ['Warm hugs! Hooray!']],
-  stitch: [['Aloha! Hee hee!'], ['Boing! Aloha!']],
-  moana: [['Aww! Yay! Aloha!'], ['Moana says aloha!']],
+  pip: [['Pip! Pip! Tweet tweet!'], ['Hello! I am Pip!']],
+  fern: [['Fern says hop, hop!'], ['Hi! Rustle, rustle!']],
+  nimbus: [['Nimbus floats, so soft!'], ['Whoosh! Up, up, up!']],
+  morel: [['Morel says boop!'], ['Peekaboo! Hee hee!']],
+  pebble: [['Pebble, slow and steady!'], ['Hello, friend!']],
+  lumi: [['Lumi glows! Glow, glow!'], ['Twinkle, twinkle!']],
+  surpriseflower: [['Pop! A surprise! Yay!'], ['Bloom! Ta-da!']],
+  bramble: [['Bramble puffs hearts!'], ['Rawr! Love you!']],
+  flutter: [['Flutter sprinkles sparkles!'], ['Twirl, twirl, sparkle!']],
+  pippin: [['Pippin the brave! Hooray!'], ['Onward! Hip hip hooray!']],
+  luna: [['Luna makes a rainbow!'], ['Clip clop! Rainbow!']],
+  orin: [['Orin says hoo hoo!'], ['Good evening! Hoo hoo!']],
+  rosalind: [['Rosalind says hello, hello!'], ['Welcome to the castle!']],
 }
 
 export function buddyPhrase(id: string): Phrase {

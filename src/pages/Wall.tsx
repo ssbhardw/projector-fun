@@ -15,7 +15,7 @@ import { StarPick } from '../draw/StarPick'
 import { readStars, writeStars } from '../shared/stars'
 
 const MODES: Mode[] = ['worlds', 'adventure', 'marble']
-const WORLDS: WorldId[] = ['ocean', 'space', 'jungle', 'pokemon', 'disney']
+const WORLDS: WorldId[] = ['ocean', 'space', 'jungle', 'meadow', 'castle']
 
 export function Wall() {
   const room = useMemo(() => resolveRoom('wall'), [])
@@ -183,10 +183,10 @@ export function Wall() {
         ? 'Ocean Aquarium'
         : state.world === 'space'
           ? 'Outer Space'
-          : state.world === 'pokemon'
-            ? 'Pokemon Meadow'
-            : state.world === 'disney'
-              ? 'Disney Castle'
+          : state.world === 'meadow'
+            ? 'Critter Meadow'
+            : state.world === 'castle'
+              ? 'Fairy Castle'
               : 'Dinosaur Jungle'
       : state.mode === 'adventure'
         ? 'Draw-to-Solve'

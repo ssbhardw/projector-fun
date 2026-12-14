@@ -1,20 +1,19 @@
-/* Hand-drawn (canvas) buddy characters for the Pokemon and Disney worlds.
-   All art is drawn here in code; no official art files are used. */
+/* Hand-drawn (canvas) original buddy characters for the Critter Meadow and Fairy Castle worlds.
+   Every character here is an original design drawn in code. */
 
 export type BuddyId =
-  | 'pikachu'
-  | 'charmander'
-  | 'squirtle'
-  | 'bulbasaur'
-  | 'jigglypuff'
-  | 'eevee'
-  | 'psyduck'
-  | 'mickey'
-  | 'minnie'
-  | 'elsa'
-  | 'olaf'
-  | 'stitch'
-  | 'moana'
+  | 'pip'
+  | 'fern'
+  | 'nimbus'
+  | 'morel'
+  | 'pebble'
+  | 'lumi'
+  | 'bramble'
+  | 'flutter'
+  | 'pippin'
+  | 'luna'
+  | 'orin'
+  | 'rosalind'
 
 const INK = '#2a1a12'
 
@@ -48,18 +47,6 @@ function ellipse(ctx: Ctx, x: number, y: number, rx: number, ry: number, rot = 0
   ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2)
 }
 
-function eye(ctx: Ctx, x: number, y: number, r: number, iris?: string) {
-  shape(ctx, '#ffffff', () => ellipse(ctx, x, y, r, r * 1.15), 4)
-  ctx.beginPath()
-  ellipse(ctx, x, y + r * 0.08, r * 0.62, r * 0.78)
-  ctx.fillStyle = iris ?? '#1b1b1b'
-  ctx.fill()
-  ctx.beginPath()
-  ellipse(ctx, x - r * 0.25, y - r * 0.35, r * 0.26, r * 0.3)
-  ctx.fillStyle = '#ffffff'
-  ctx.fill()
-}
-
 function dotEye(ctx: Ctx, x: number, y: number, r: number) {
   ctx.beginPath()
   ellipse(ctx, x, y, r, r * 1.2)
@@ -67,6 +54,18 @@ function dotEye(ctx: Ctx, x: number, y: number, r: number) {
   ctx.fill()
   ctx.beginPath()
   ellipse(ctx, x - r * 0.3, y - r * 0.4, r * 0.35, r * 0.38)
+  ctx.fillStyle = '#ffffff'
+  ctx.fill()
+}
+
+function bigEye(ctx: Ctx, x: number, y: number, r: number, iris = '#3b2a6b') {
+  shape(ctx, '#ffffff', () => ellipse(ctx, x, y, r, r * 1.1), 4)
+  ctx.beginPath()
+  ellipse(ctx, x, y + r * 0.08, r * 0.62, r * 0.75)
+  ctx.fillStyle = iris
+  ctx.fill()
+  ctx.beginPath()
+  ellipse(ctx, x - r * 0.25, y - r * 0.35, r * 0.26, r * 0.3)
   ctx.fillStyle = '#ffffff'
   ctx.fill()
 }
@@ -80,722 +79,697 @@ function smile(ctx: Ctx, x: number, y: number, w: number, lw = 5) {
 
 function blush(ctx: Ctx, x: number, y: number, r: number, color: string) {
   ctx.beginPath()
-  ellipse(ctx, x, y, r, r * 0.8)
+  ellipse(ctx, x, y, r, r * 0.7)
   ctx.fillStyle = color
   ctx.fill()
 }
 
-function poly(ctx: Ctx, pts: [number, number][]) {
-  ctx.moveTo(pts[0][0], pts[0][1])
-  for (const [x, y] of pts.slice(1)) ctx.lineTo(x, y)
-  ctx.closePath()
-}
-
-/* ---------------- Pokemon ---------------- */
-
-function pikachu(ctx: Ctx) {
-  // tail (lightning bolt) behind
-  shape(ctx, '#f7d23e', () => poly(ctx, [[330, 330], [380, 300], [360, 270], [420, 240], [400, 200], [470, 150], [440, 230], [470, 250], [410, 300], [430, 320], [350, 370]]))
-  shape(ctx, '#8a5a2b', () => poly(ctx, [[330, 330], [350, 370], [320, 372], [312, 340]]), 6)
-  // feet
-  shape(ctx, '#f7d23e', () => ellipse(ctx, 200, 455, 38, 20))
-  shape(ctx, '#f7d23e', () => ellipse(ctx, 300, 455, 38, 20))
-  // body
-  shape(ctx, '#f7d23e', () => ellipse(ctx, 250, 360, 95, 100))
-  // brown back stripes
-  ctx.save()
-  ctx.beginPath()
-  ellipse(ctx, 250, 360, 95, 100)
-  ctx.clip()
-  ctx.fillStyle = '#9a6232'
-  ctx.fillRect(150, 335, 60, 18)
-  ctx.fillRect(150, 372, 55, 18)
-  ctx.restore()
-  // arms
-  shape(ctx, '#f7d23e', () => ellipse(ctx, 170, 345, 24, 40, 0.6))
-  shape(ctx, '#f7d23e', () => ellipse(ctx, 330, 345, 24, 40, -0.6))
-  // ears
-  shape(ctx, '#f7d23e', () => {
-    ctx.moveTo(180, 150)
-    ctx.quadraticCurveTo(140, 70, 120, 30)
-    ctx.quadraticCurveTo(175, 55, 222, 120)
-    ctx.closePath()
-  })
-  shape(ctx, '#f7d23e', () => {
-    ctx.moveTo(320, 150)
-    ctx.quadraticCurveTo(360, 70, 380, 30)
-    ctx.quadraticCurveTo(325, 55, 278, 120)
-    ctx.closePath()
-  })
-  ctx.save()
-  ctx.fillStyle = INK
-  ctx.beginPath()
-  ctx.moveTo(120, 30)
-  ctx.quadraticCurveTo(140, 55, 150, 75)
-  ctx.quadraticCurveTo(135, 60, 128, 50)
-  ctx.closePath()
-  ctx.fill()
-  ctx.restore()
-  shape(ctx, INK, () => {
-    ctx.moveTo(121, 31)
-    ctx.quadraticCurveTo(146, 48, 160, 72)
-    ctx.quadraticCurveTo(140, 64, 132, 72)
-    ctx.quadraticCurveTo(126, 50, 121, 31)
-  }, 3)
-  shape(ctx, INK, () => {
-    ctx.moveTo(379, 31)
-    ctx.quadraticCurveTo(354, 48, 340, 72)
-    ctx.quadraticCurveTo(360, 64, 368, 72)
-    ctx.quadraticCurveTo(374, 50, 379, 31)
-  }, 3)
-  // head
-  shape(ctx, '#f7d23e', () => ellipse(ctx, 250, 200, 118, 100))
-  blush(ctx, 168, 232, 24, '#e8453c')
-  blush(ctx, 332, 232, 24, '#e8453c')
-  dotEye(ctx, 207, 190, 16)
-  dotEye(ctx, 293, 190, 16)
-  ctx.beginPath()
-  ellipse(ctx, 250, 218, 6, 4)
-  ctx.fillStyle = INK
-  ctx.fill()
-  line(ctx, () => {
-    ctx.moveTo(226, 232)
-    ctx.quadraticCurveTo(238, 244, 250, 233)
-    ctx.quadraticCurveTo(262, 244, 274, 232)
-  }, 5)
-}
-
-function charmander(ctx: Ctx) {
-  // tail with flame
-  line(ctx, () => {
-    ctx.moveTo(320, 380)
-    ctx.quadraticCurveTo(420, 390, 440, 300)
-  }, 34, INK)
-  line(ctx, () => {
-    ctx.moveTo(320, 380)
-    ctx.quadraticCurveTo(420, 390, 440, 300)
-  }, 22, '#f28c28')
-  shape(ctx, '#f26a1b', () => {
-    ctx.moveTo(440, 300)
-    ctx.quadraticCurveTo(400, 270, 425, 225)
-    ctx.quadraticCurveTo(430, 250, 445, 240)
-    ctx.quadraticCurveTo(450, 190, 470, 170)
-    ctx.quadraticCurveTo(500, 220, 480, 265)
-    ctx.quadraticCurveTo(470, 295, 440, 300)
-  }, 5)
-  shape(ctx, '#ffd23f', () => {
-    ctx.moveTo(444, 290)
-    ctx.quadraticCurveTo(430, 265, 450, 240)
-    ctx.quadraticCurveTo(470, 260, 466, 280)
-    ctx.quadraticCurveTo(458, 294, 444, 290)
-  }, 0)
-  // feet
-  shape(ctx, '#f28c28', () => ellipse(ctx, 205, 458, 40, 20))
-  shape(ctx, '#f28c28', () => ellipse(ctx, 295, 458, 40, 20))
-  // body
-  shape(ctx, '#f28c28', () => ellipse(ctx, 250, 360, 88, 100))
-  shape(ctx, '#fbe3a1', () => ellipse(ctx, 250, 380, 55, 72), 0)
-  // arms
-  shape(ctx, '#f28c28', () => ellipse(ctx, 168, 345, 22, 42, 0.5))
-  shape(ctx, '#f28c28', () => ellipse(ctx, 332, 345, 22, 42, -0.5))
-  // head
-  shape(ctx, '#f28c28', () => ellipse(ctx, 250, 195, 120, 100))
-  eye(ctx, 205, 185, 24, '#3b7dd8')
-  eye(ctx, 295, 185, 24, '#3b7dd8')
-  smile(ctx, 250, 240, 30, 5)
-}
-
-function squirtle(ctx: Ctx) {
-  // tail
-  shape(ctx, '#8fd0ea', () => {
-    ctx.moveTo(160, 400)
-    ctx.quadraticCurveTo(90, 420, 80, 370)
-    ctx.quadraticCurveTo(120, 385, 160, 370)
-    ctx.closePath()
-  })
-  // shell back rim
-  shape(ctx, '#f4efe0', () => ellipse(ctx, 250, 350, 118, 108))
-  // feet
-  shape(ctx, '#8fd0ea', () => ellipse(ctx, 195, 455, 40, 22))
-  shape(ctx, '#8fd0ea', () => ellipse(ctx, 305, 455, 40, 22))
-  // body/plastron
-  shape(ctx, '#f6d98a', () => ellipse(ctx, 250, 355, 88, 92))
-  line(ctx, () => {
-    ctx.moveTo(170, 345)
-    ctx.lineTo(330, 345)
-    ctx.moveTo(250, 270)
-    ctx.lineTo(250, 345)
-    ctx.moveTo(205, 345)
-    ctx.lineTo(190, 430)
-    ctx.moveTo(295, 345)
-    ctx.lineTo(310, 430)
-  }, 4, '#b98c3a')
-  // arms
-  shape(ctx, '#8fd0ea', () => ellipse(ctx, 150, 330, 26, 42, 0.6))
-  shape(ctx, '#8fd0ea', () => ellipse(ctx, 350, 330, 26, 42, -0.6))
-  // head
-  shape(ctx, '#8fd0ea', () => ellipse(ctx, 250, 185, 112, 98))
-  eye(ctx, 208, 175, 26, '#7b3f1d')
-  eye(ctx, 292, 175, 26, '#7b3f1d')
-  smile(ctx, 250, 228, 28, 5)
-}
-
-function bulbasaur(ctx: Ctx) {
-  // bulb
-  shape(ctx, '#5fbf6a', () => {
-    ctx.moveTo(250, 60)
-    ctx.quadraticCurveTo(190, 110, 180, 190)
-    ctx.quadraticCurveTo(170, 270, 250, 285)
-    ctx.quadraticCurveTo(330, 270, 320, 190)
-    ctx.quadraticCurveTo(310, 110, 250, 60)
-  })
-  line(ctx, () => {
-    ctx.moveTo(250, 70)
-    ctx.quadraticCurveTo(235, 170, 250, 280)
-    ctx.moveTo(200, 170)
-    ctx.quadraticCurveTo(250, 200, 300, 170)
-  }, 5, '#2f7d45')
-  // legs
-  shape(ctx, '#6fc7b0', () => ellipse(ctx, 150, 440, 42, 26))
-  shape(ctx, '#6fc7b0', () => ellipse(ctx, 350, 440, 42, 26))
-  shape(ctx, '#6fc7b0', () => ellipse(ctx, 215, 455, 36, 24))
-  shape(ctx, '#6fc7b0', () => ellipse(ctx, 290, 455, 36, 24))
-  // body
-  shape(ctx, '#6fc7b0', () => ellipse(ctx, 250, 370, 140, 95))
-  // spots
-  for (const [x, y, r] of [[150, 350, 16], [345, 345, 18], [180, 410, 12], [330, 410, 13]] as const) blush(ctx, x, y, r, '#2f7d5c')
-  // head
-  shape(ctx, '#6fc7b0', () => ellipse(ctx, 250, 290, 125, 85))
-  // ears pointed
-  shape(ctx, '#6fc7b0', () => poly(ctx, [[140, 260], [120, 215], [175, 235]]))
-  shape(ctx, '#6fc7b0', () => poly(ctx, [[360, 260], [380, 215], [325, 235]]))
-  eye(ctx, 205, 285, 27, '#c8403a')
-  eye(ctx, 295, 285, 27, '#c8403a')
-  line(ctx, () => {
-    ctx.moveTo(215, 335)
-    ctx.quadraticCurveTo(250, 350, 285, 335)
-  }, 5)
-}
-
-function jigglypuff(ctx: Ctx) {
-  // feet
-  shape(ctx, '#f7b6cf', () => ellipse(ctx, 200, 440, 42, 22))
-  shape(ctx, '#f7b6cf', () => ellipse(ctx, 300, 440, 42, 22))
-  // ears
-  shape(ctx, '#f7b6cf', () => poly(ctx, [[150, 170], [120, 60], [215, 120]]))
-  shape(ctx, '#f7b6cf', () => poly(ctx, [[350, 170], [380, 60], [285, 120]]))
-  shape(ctx, '#2a1a12', () => poly(ctx, [[150, 150], [134, 85], [190, 122]]), 0)
-  shape(ctx, '#2a1a12', () => poly(ctx, [[350, 150], [366, 85], [310, 122]]), 0)
-  // body
-  shape(ctx, '#f7b6cf', () => ellipse(ctx, 250, 285, 150, 145))
-  // arms
-  shape(ctx, '#f7b6cf', () => ellipse(ctx, 105, 310, 26, 40, 0.5))
-  shape(ctx, '#f7b6cf', () => ellipse(ctx, 395, 310, 26, 40, -0.5))
-  // forehead curl
-  shape(ctx, '#f7b6cf', () => {
-    ctx.moveTo(215, 160)
-    ctx.quadraticCurveTo(200, 110, 250, 105)
-    ctx.quadraticCurveTo(300, 110, 280, 150)
-    ctx.quadraticCurveTo(270, 125, 250, 135)
-    ctx.quadraticCurveTo(232, 128, 215, 160)
-  }, 5)
-  eye(ctx, 200, 270, 42, '#2f8f8a')
-  eye(ctx, 300, 270, 42, '#2f8f8a')
-  smile(ctx, 250, 345, 18, 5)
-}
-
-function eevee(ctx: Ctx) {
-  // tail fluffy
-  shape(ctx, '#a8703f', () => {
-    ctx.moveTo(320, 390)
-    ctx.quadraticCurveTo(420, 400, 440, 320)
-    ctx.quadraticCurveTo(470, 250, 420, 230)
-    ctx.quadraticCurveTo(440, 290, 400, 320)
-    ctx.quadraticCurveTo(370, 350, 320, 350)
-    ctx.closePath()
-  })
-  ctx.save()
-  ctx.beginPath()
-  ctx.moveTo(420, 230)
-  ctx.quadraticCurveTo(470, 250, 440, 320)
-  ctx.quadraticCurveTo(425, 300, 420, 290)
-  ctx.closePath()
-  ctx.fillStyle = '#f3e2b8'
-  ctx.fill()
-  ctx.restore()
-  // feet
-  shape(ctx, '#a8703f', () => ellipse(ctx, 200, 455, 36, 20))
-  shape(ctx, '#a8703f', () => ellipse(ctx, 300, 455, 36, 20))
-  // body
-  shape(ctx, '#a8703f', () => ellipse(ctx, 250, 370, 85, 90))
-  // collar
-  shape(ctx, '#f3e2b8', () => {
-    ctx.moveTo(170, 290)
-    ctx.quadraticCurveTo(250, 340, 330, 290)
-    ctx.quadraticCurveTo(345, 330, 300, 350)
-    ctx.quadraticCurveTo(250, 365, 200, 350)
-    ctx.quadraticCurveTo(155, 330, 170, 290)
-  }, 5)
-  // ears
-  shape(ctx, '#a8703f', () => {
-    ctx.moveTo(170, 160)
-    ctx.quadraticCurveTo(120, 60, 130, 30)
-    ctx.quadraticCurveTo(190, 60, 225, 125)
-    ctx.closePath()
-  })
-  shape(ctx, '#a8703f', () => {
-    ctx.moveTo(330, 160)
-    ctx.quadraticCurveTo(380, 60, 370, 30)
-    ctx.quadraticCurveTo(310, 60, 275, 125)
-    ctx.closePath()
-  })
-  shape(ctx, '#6b4226', () => {
-    ctx.moveTo(160, 120)
-    ctx.quadraticCurveTo(135, 60, 132, 36)
-    ctx.quadraticCurveTo(170, 62, 195, 105)
-    ctx.closePath()
-  }, 0)
-  shape(ctx, '#6b4226', () => {
-    ctx.moveTo(340, 120)
-    ctx.quadraticCurveTo(365, 60, 368, 36)
-    ctx.quadraticCurveTo(330, 62, 305, 105)
-    ctx.closePath()
-  }, 0)
-  // head
-  shape(ctx, '#a8703f', () => ellipse(ctx, 250, 205, 115, 98))
-  // tuft
-  shape(ctx, '#a8703f', () => poly(ctx, [[225, 115], [250, 80], [262, 112], [285, 95], [278, 125]]), 5)
-  eye(ctx, 208, 200, 24, '#3a2416')
-  eye(ctx, 292, 200, 24, '#3a2416')
-  ctx.beginPath()
-  ellipse(ctx, 250, 232, 8, 5)
-  ctx.fillStyle = INK
-  ctx.fill()
-  smile(ctx, 250, 245, 18, 4)
-}
-
-function psyduck(ctx: Ctx) {
-  // feet
-  shape(ctx, '#f2d24b', () => ellipse(ctx, 200, 458, 42, 20))
-  shape(ctx, '#f2d24b', () => ellipse(ctx, 300, 458, 42, 20))
-  // body
-  shape(ctx, '#f2d24b', () => ellipse(ctx, 250, 360, 100, 100))
-  shape(ctx, '#f8e7a0', () => ellipse(ctx, 250, 380, 62, 70), 0)
-  // arms
-  shape(ctx, '#f2d24b', () => ellipse(ctx, 150, 350, 26, 46, 0.4))
-  shape(ctx, '#f2d24b', () => ellipse(ctx, 350, 350, 26, 46, -0.4))
-  // head hairs
-  for (const [x, tilt] of [[225, -0.4], [250, 0], [275, 0.4]] as const) {
-    shape(ctx, '#2a1a12', () => {
-      ctx.moveTo(x - 6, 110)
-      ctx.quadraticCurveTo(x + tilt * 40, 60, x + tilt * 60, 50)
-      ctx.quadraticCurveTo(x + tilt * 30, 80, x + 6, 110)
-      ctx.closePath()
-    }, 3)
-  }
-  // head
-  shape(ctx, '#f2d24b', () => ellipse(ctx, 250, 200, 118, 102))
-  // blank eyes
-  shape(ctx, '#ffffff', () => ellipse(ctx, 208, 190, 28, 32), 5)
-  shape(ctx, '#ffffff', () => ellipse(ctx, 292, 190, 28, 32), 5)
-  ctx.beginPath()
-  ellipse(ctx, 208, 192, 6, 7)
-  ellipse(ctx, 292, 192, 6, 7)
-  ctx.fillStyle = INK
-  ctx.fill()
-  // bill
-  shape(ctx, '#f1e3b0', () => ellipse(ctx, 250, 245, 62, 30))
-  line(ctx, () => {
-    ctx.moveTo(215, 250)
-    ctx.quadraticCurveTo(250, 262, 285, 250)
-  }, 4)
-}
-
-/* ---------------- Disney ---------------- */
-
-function mickeyHead(ctx: Ctx, bow: boolean) {
-  shape(ctx, '#1c1c1c', () => ellipse(ctx, 135, 135, 72, 72))
-  shape(ctx, '#1c1c1c', () => ellipse(ctx, 377, 135, 72, 72))
-  shape(ctx, '#1c1c1c', () => ellipse(ctx, 256, 270, 150, 135))
-  if (bow) {
-    shape(ctx, '#e63950', () => {
-      ctx.moveTo(256, 110)
-      ctx.quadraticCurveTo(200, 50, 180, 100)
-      ctx.quadraticCurveTo(190, 150, 256, 125)
-      ctx.quadraticCurveTo(322, 150, 332, 100)
-      ctx.quadraticCurveTo(312, 50, 256, 110)
-    }, 6)
-    for (const [x, y] of [[215, 100], [296, 100], [256, 118]] as const) {
-      ctx.beginPath()
-      ellipse(ctx, x, y, 8, 8)
-      ctx.fillStyle = '#ffffff'
-      ctx.fill()
+function star(ctx: Ctx, x: number, y: number, r: number, fill: string, lw = 4) {
+  shape(ctx, fill, () => {
+    for (let i = 0; i < 10; i += 1) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5
+      const rr = i % 2 === 0 ? r : r * 0.45
+      const px = x + Math.cos(a) * rr
+      const py = y + Math.sin(a) * rr
+      if (i === 0) ctx.moveTo(px, py)
+      else ctx.lineTo(px, py)
     }
-    shape(ctx, '#e63950', () => ellipse(ctx, 256, 116, 16, 18), 5)
-  }
-  // face
-  shape(ctx, '#fff4e0', () => ellipse(ctx, 256, 300, 112, 100), 0)
-  // eyes
-  shape(ctx, '#ffffff', () => ellipse(ctx, 222, 250, 26, 48), 5)
-  shape(ctx, '#ffffff', () => ellipse(ctx, 290, 250, 26, 48), 5)
-  ctx.beginPath()
-  ellipse(ctx, 228, 262, 12, 24)
-  ellipse(ctx, 284, 262, 12, 24)
-  ctx.fillStyle = INK
-  ctx.fill()
-  if (bow) {
-    line(ctx, () => {
-      ctx.moveTo(196, 215)
-      ctx.lineTo(186, 200)
-      ctx.moveTo(206, 205)
-      ctx.lineTo(202, 188)
-      ctx.moveTo(316, 215)
-      ctx.lineTo(326, 200)
-      ctx.moveTo(306, 205)
-      ctx.lineTo(310, 188)
-    }, 4)
-  }
-  // nose
-  shape(ctx, '#1c1c1c', () => ellipse(ctx, 256, 318, 30, 20), 4)
-  smile(ctx, 256, 350, 42, 5)
+    ctx.closePath()
+  }, lw)
 }
 
-function mickeyBody(ctx: Ctx, dress: boolean) {
-  if (dress) {
-    shape(ctx, '#e63950', () => poly(ctx, [[200, 390], [312, 390], [360, 480], [152, 480]]))
-    for (const [x, y] of [[220, 430], [290, 430], [256, 455], [190, 465], [322, 465]] as const) {
-      ctx.beginPath()
-      ellipse(ctx, x, y, 10, 10)
-      ctx.fillStyle = '#ffffff'
-      ctx.fill()
-    }
-  } else {
-    shape(ctx, '#e63950', () => {
-      ctx.moveTo(196, 395)
-      ctx.lineTo(316, 395)
-      ctx.lineTo(316, 470)
-      ctx.lineTo(196, 470)
+function flower(ctx: Ctx, x: number, y: number, r: number, petal: string, middle = '#ffd84a') {
+  for (let i = 0; i < 5; i += 1) {
+    const a = -Math.PI / 2 + (i * Math.PI * 2) / 5
+    shape(ctx, petal, () => ellipse(ctx, x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.7, r * 0.5, r * 0.5), 4)
+  }
+  shape(ctx, middle, () => ellipse(ctx, x, y, r * 0.42, r * 0.42), 4)
+}
+
+/* ---------------- Critter Meadow ---------------- */
+
+// Pip: a round puffball bird, coral with a cream belly and a little feather tuft.
+function pip(ctx: Ctx) {
+  // tail feathers
+  shape(ctx, '#f28b6e', () => ellipse(ctx, 405, 320, 44, 18, -0.45))
+  shape(ctx, '#f28b6e', () => ellipse(ctx, 410, 370, 44, 18, 0.35))
+  // feet
+  line(ctx, () => {
+    ctx.moveTo(215, 440)
+    ctx.lineTo(210, 470)
+    ctx.moveTo(295, 440)
+    ctx.lineTo(300, 470)
+  }, 8, '#d9772f')
+  // body
+  shape(ctx, '#f7a183', () => ellipse(ctx, 256, 300, 150, 145))
+  shape(ctx, '#fff0d8', () => ellipse(ctx, 256, 345, 90, 80), 0)
+  // small feather tuft
+  shape(ctx, '#f28b6e', () => {
+    ctx.moveTo(226, 164)
+    ctx.quadraticCurveTo(214, 128, 236, 112)
+    ctx.quadraticCurveTo(236, 134, 250, 154)
+    ctx.quadraticCurveTo(262, 118, 290, 116)
+    ctx.quadraticCurveTo(270, 136, 270, 158)
+    ctx.closePath()
+  }, 6)
+  // wings
+  shape(ctx, '#ef8f72', () => ellipse(ctx, 118, 320, 30, 62, 0.3))
+  shape(ctx, '#ef8f72', () => ellipse(ctx, 394, 320, 30, 62, -0.3))
+  dotEye(ctx, 205, 275, 17)
+  dotEye(ctx, 307, 275, 17)
+  // beak
+  shape(ctx, '#f2a93b', () => {
+    ctx.moveTo(236, 300)
+    ctx.lineTo(276, 300)
+    ctx.lineTo(256, 326)
+    ctx.closePath()
+  }, 5)
+  blush(ctx, 175, 310, 18, 'rgba(230,90,90,0.35)')
+  blush(ctx, 337, 310, 18, 'rgba(230,90,90,0.35)')
+}
+
+// Fern: a striped leaf-eared bunny-fox, moss green with cream stripes.
+function fern(ctx: Ctx) {
+  // bushy tail
+  shape(ctx, '#7fb069', () => {
+    ctx.moveTo(330, 400)
+    ctx.quadraticCurveTo(440, 400, 450, 300)
+    ctx.quadraticCurveTo(455, 250, 420, 240)
+    ctx.quadraticCurveTo(420, 320, 330, 350)
+    ctx.closePath()
+  })
+  shape(ctx, '#f3f0d0', () => ellipse(ctx, 432, 262, 20, 22), 5)
+  // leaf ears
+  for (const side of [-1, 1]) {
+    ctx.save()
+    ctx.translate(256 + side * 62, 190)
+    ctx.rotate(side * 0.35)
+    shape(ctx, '#5d9a4e', () => {
+      ctx.moveTo(0, 10)
+      ctx.quadraticCurveTo(-42, -70, 0, -160)
+      ctx.quadraticCurveTo(42, -70, 0, 10)
       ctx.closePath()
     })
-    for (const x of [232, 280]) {
+    line(ctx, () => {
+      ctx.moveTo(0, 0)
+      ctx.lineTo(0, -130)
+      ctx.moveTo(0, -60)
+      ctx.lineTo(-16, -85)
+      ctx.moveTo(0, -90)
+      ctx.lineTo(16, -112)
+    }, 4, '#3f7336')
+    ctx.restore()
+  }
+  // feet
+  shape(ctx, '#7fb069', () => ellipse(ctx, 200, 455, 42, 20))
+  shape(ctx, '#7fb069', () => ellipse(ctx, 312, 455, 42, 20))
+  // body
+  shape(ctx, '#7fb069', () => ellipse(ctx, 256, 370, 100, 90))
+  shape(ctx, '#f3f0d0', () => ellipse(ctx, 256, 385, 58, 60), 0)
+  // arms
+  shape(ctx, '#7fb069', () => ellipse(ctx, 165, 360, 22, 40, 0.5))
+  shape(ctx, '#7fb069', () => ellipse(ctx, 347, 360, 22, 40, -0.5))
+  // head
+  shape(ctx, '#7fb069', () => ellipse(ctx, 256, 240, 118, 95))
+  // stripes on forehead
+  line(ctx, () => {
+    ctx.moveTo(236, 160)
+    ctx.quadraticCurveTo(240, 180, 232, 196)
+    ctx.moveTo(276, 160)
+    ctx.quadraticCurveTo(272, 180, 280, 196)
+  }, 9, '#f3f0d0')
+  // muzzle
+  shape(ctx, '#f3f0d0', () => ellipse(ctx, 256, 275, 52, 34), 0)
+  dotEye(ctx, 210, 235, 16)
+  dotEye(ctx, 302, 235, 16)
+  shape(ctx, '#3a2a22', () => {
+    ctx.moveTo(244, 262)
+    ctx.lineTo(268, 262)
+    ctx.lineTo(256, 276)
+    ctx.closePath()
+  }, 3)
+  smile(ctx, 256, 284, 14, 4)
+  blush(ctx, 172, 262, 16, 'rgba(230,110,110,0.35)')
+  blush(ctx, 340, 262, 16, 'rgba(230,110,110,0.35)')
+}
+
+// Nimbus: a little cloud sheep that floats, with a sleepy smile.
+function nimbus(ctx: Ctx) {
+  // dangling legs
+  for (const x of [200, 240, 280, 318]) {
+    line(ctx, () => {
+      ctx.moveTo(x, 380)
+      ctx.lineTo(x - 4, 440)
+    }, 12, '#6b5a7a')
+    shape(ctx, '#6b5a7a', () => ellipse(ctx, x - 5, 444, 12, 9), 4)
+  }
+  // cloud body
+  shape(ctx, '#fbfbff', () => {
+    ctx.moveTo(120, 330)
+    ctx.arc(120, 290, 50, Math.PI * 0.5, Math.PI * 1.5)
+    ctx.arc(180, 215, 62, Math.PI * 1.05, Math.PI * 1.75)
+    ctx.arc(262, 190, 70, Math.PI * 1.1, Math.PI * 1.9)
+    ctx.arc(345, 220, 60, Math.PI * 1.25, Math.PI * 2.0)
+    ctx.arc(395, 290, 50, Math.PI * 1.5, Math.PI * 0.5)
+    ctx.quadraticCurveTo(380, 370, 256, 375)
+    ctx.quadraticCurveTo(130, 370, 120, 330)
+    ctx.closePath()
+  })
+  // face patch
+  shape(ctx, '#d9ccf0', () => ellipse(ctx, 256, 290, 72, 58), 5)
+  // sleepy eyes
+  line(ctx, () => {
+    ctx.moveTo(212, 285)
+    ctx.quadraticCurveTo(226, 298, 240, 285)
+    ctx.moveTo(272, 285)
+    ctx.quadraticCurveTo(286, 298, 300, 285)
+  }, 6)
+  smile(ctx, 256, 306, 14, 4)
+  blush(ctx, 200, 305, 14, 'rgba(230,120,150,0.4)')
+  blush(ctx, 312, 305, 14, 'rgba(230,120,150,0.4)')
+  // little star
+  star(ctx, 420, 160, 22, '#ffe27a', 4)
+}
+
+// Morel: a mushroom-cap hedgehog with a plum cap and cream spots.
+function morel(ctx: Ctx) {
+  // feet
+  shape(ctx, '#c68a5a', () => ellipse(ctx, 200, 450, 36, 18))
+  shape(ctx, '#c68a5a', () => ellipse(ctx, 312, 450, 36, 18))
+  // body
+  shape(ctx, '#d9a06e', () => ellipse(ctx, 256, 350, 120, 105))
+  shape(ctx, '#f6dfbf', () => ellipse(ctx, 256, 375, 70, 65), 0)
+  // cap
+  shape(ctx, '#8e4b8a', () => {
+    ctx.moveTo(86, 290)
+    ctx.bezierCurveTo(90, 120, 422, 120, 426, 290)
+    ctx.quadraticCurveTo(256, 330, 86, 290)
+    ctx.closePath()
+  })
+  ctx.save()
+  ctx.beginPath()
+  ctx.moveTo(86, 290)
+  ctx.bezierCurveTo(90, 120, 422, 120, 426, 290)
+  ctx.quadraticCurveTo(256, 330, 86, 290)
+  ctx.closePath()
+  ctx.clip()
+  ctx.fillStyle = '#fbe9c8'
+  for (const [x, y, r] of [[160, 230, 20], [250, 180, 26], [340, 225, 22], [300, 270, 14], [200, 275, 13]] as const) {
+    ctx.beginPath()
+    ellipse(ctx, x, y, r, r * 0.85)
+    ctx.fill()
+  }
+  ctx.restore()
+  // face on the front of the body
+  dotEye(ctx, 222, 345, 14)
+  dotEye(ctx, 290, 345, 14)
+  smile(ctx, 256, 366, 13, 4)
+  blush(ctx, 196, 366, 13, 'rgba(220,100,100,0.35)')
+  blush(ctx, 316, 366, 13, 'rgba(220,100,100,0.35)')
+  // little arms
+  shape(ctx, '#c68a5a', () => ellipse(ctx, 150, 380, 20, 30, 0.5))
+  shape(ctx, '#c68a5a', () => ellipse(ctx, 362, 380, 20, 30, -0.5))
+}
+
+// Pebble: a pebble turtle with a smooth grey stone shell and a flower on top.
+function pebble(ctx: Ctx) {
+  // legs
+  shape(ctx, '#9ccf8a', () => ellipse(ctx, 170, 430, 34, 22))
+  shape(ctx, '#9ccf8a', () => ellipse(ctx, 340, 430, 34, 22))
+  // tail
+  shape(ctx, '#9ccf8a', () => {
+    ctx.moveTo(120, 380)
+    ctx.lineTo(70, 395)
+    ctx.lineTo(120, 410)
+    ctx.closePath()
+  }, 5)
+  // shell
+  shape(ctx, '#a7adb8', () => {
+    ctx.moveTo(100, 390)
+    ctx.bezierCurveTo(100, 200, 412, 200, 412, 390)
+    ctx.closePath()
+  })
+  shape(ctx, '#c3c8d1', () => ellipse(ctx, 200, 290, 40, 22, -0.4), 0)
+  line(ctx, () => {
+    ctx.moveTo(110, 388)
+    ctx.lineTo(402, 388)
+  }, 8)
+  // pebble speckles
+  ctx.fillStyle = '#8b919c'
+  for (const [x, y] of [[170, 350], [330, 340], [290, 380]] as const) {
+    ctx.beginPath()
+    ellipse(ctx, x, y, 8, 6)
+    ctx.fill()
+  }
+  // flower on shell
+  line(ctx, () => {
+    ctx.moveTo(256, 215)
+    ctx.lineTo(256, 180)
+  }, 6, '#3f7336')
+  flower(ctx, 256, 160, 26, '#ff8fb8')
+  // head
+  shape(ctx, '#9ccf8a', () => ellipse(ctx, 256, 420, 62, 46))
+  dotEye(ctx, 234, 412, 11)
+  dotEye(ctx, 278, 412, 11)
+  smile(ctx, 256, 430, 11, 4)
+}
+
+// Lumi: a firefly bug with a glowing golden tail.
+function lumi(ctx: Ctx) {
+  // glow
+  const g = ctx.createRadialGradient(256, 400, 10, 256, 400, 130)
+  g.addColorStop(0, 'rgba(255,240,120,0.85)')
+  g.addColorStop(1, 'rgba(255,240,120,0)')
+  ctx.fillStyle = g
+  ctx.fillRect(100, 260, 312, 252)
+  // wings
+  shape(ctx, 'rgba(220,240,255,0.85)', () => ellipse(ctx, 160, 250, 70, 36, -0.6), 5)
+  shape(ctx, 'rgba(220,240,255,0.85)', () => ellipse(ctx, 352, 250, 70, 36, 0.6), 5)
+  // legs
+  line(ctx, () => {
+    ctx.moveTo(200, 330)
+    ctx.lineTo(170, 360)
+    ctx.moveTo(312, 330)
+    ctx.lineTo(342, 360)
+  }, 7)
+  // glowing abdomen
+  shape(ctx, '#ffe45c', () => ellipse(ctx, 256, 385, 62, 70))
+  // body
+  shape(ctx, '#4b4a7a', () => ellipse(ctx, 256, 290, 78, 85))
+  // antennae
+  line(ctx, () => {
+    ctx.moveTo(230, 215)
+    ctx.quadraticCurveTo(210, 170, 185, 160)
+    ctx.moveTo(282, 215)
+    ctx.quadraticCurveTo(302, 170, 327, 160)
+  }, 6)
+  shape(ctx, '#ffe45c', () => ellipse(ctx, 182, 158, 10, 10), 4)
+  shape(ctx, '#ffe45c', () => ellipse(ctx, 330, 158, 10, 10), 4)
+  bigEye(ctx, 226, 285, 22, '#2a2450')
+  bigEye(ctx, 286, 285, 22, '#2a2450')
+  smile(ctx, 256, 318, 12, 4)
+  blush(ctx, 200, 312, 12, 'rgba(255,140,160,0.45)')
+  blush(ctx, 312, 312, 12, 'rgba(255,140,160,0.45)')
+}
+
+/* ---------------- Fairy Castle ---------------- */
+
+// Bramble: a friendly little dragon, teal with a peach belly and small wings.
+function bramble(ctx: Ctx) {
+  // tail with leaf tip
+  shape(ctx, '#4fb3a5', () => {
+    ctx.moveTo(330, 410)
+    ctx.quadraticCurveTo(440, 420, 440, 340)
+    ctx.quadraticCurveTo(420, 370, 340, 370)
+    ctx.closePath()
+  })
+  shape(ctx, '#7cc46a', () => ellipse(ctx, 446, 326, 16, 26, 0.6), 5)
+  // wings
+  shape(ctx, '#b7e3d6', () => {
+    ctx.moveTo(170, 300)
+    ctx.quadraticCurveTo(80, 220, 70, 300)
+    ctx.quadraticCurveTo(110, 290, 120, 330)
+    ctx.quadraticCurveTo(140, 310, 175, 340)
+    ctx.closePath()
+  })
+  shape(ctx, '#b7e3d6', () => {
+    ctx.moveTo(342, 300)
+    ctx.quadraticCurveTo(432, 220, 442, 300)
+    ctx.quadraticCurveTo(402, 290, 392, 330)
+    ctx.quadraticCurveTo(372, 310, 337, 340)
+    ctx.closePath()
+  })
+  // feet
+  shape(ctx, '#4fb3a5', () => ellipse(ctx, 205, 455, 38, 20))
+  shape(ctx, '#4fb3a5', () => ellipse(ctx, 307, 455, 38, 20))
+  // body
+  shape(ctx, '#4fb3a5', () => ellipse(ctx, 256, 370, 100, 90))
+  shape(ctx, '#ffd9b0', () => ellipse(ctx, 256, 385, 58, 60), 0)
+  line(ctx, () => {
+    ctx.moveTo(215, 370)
+    ctx.quadraticCurveTo(256, 380, 297, 370)
+    ctx.moveTo(212, 400)
+    ctx.quadraticCurveTo(256, 412, 300, 400)
+  }, 4, '#e8b98a')
+  // arms
+  shape(ctx, '#4fb3a5', () => ellipse(ctx, 165, 365, 22, 38, 0.5))
+  shape(ctx, '#4fb3a5', () => ellipse(ctx, 347, 365, 22, 38, -0.5))
+  // horns
+  shape(ctx, '#f4e3b8', () => {
+    ctx.moveTo(200, 150)
+    ctx.quadraticCurveTo(180, 100, 195, 70)
+    ctx.quadraticCurveTo(220, 105, 226, 140)
+    ctx.closePath()
+  }, 5)
+  shape(ctx, '#f4e3b8', () => {
+    ctx.moveTo(312, 150)
+    ctx.quadraticCurveTo(332, 100, 317, 70)
+    ctx.quadraticCurveTo(292, 105, 286, 140)
+    ctx.closePath()
+  }, 5)
+  // head
+  shape(ctx, '#4fb3a5', () => ellipse(ctx, 256, 220, 110, 92))
+  // snout
+  shape(ctx, '#ffd9b0', () => ellipse(ctx, 256, 262, 50, 30), 5)
+  ctx.fillStyle = INK
+  for (const x of [240, 272]) {
+    ctx.beginPath()
+    ellipse(ctx, x, 254, 4, 5)
+    ctx.fill()
+  }
+  bigEye(ctx, 214, 210, 22, '#2f6b4f')
+  bigEye(ctx, 298, 210, 22, '#2f6b4f')
+  smile(ctx, 256, 270, 14, 4)
+  blush(ctx, 180, 245, 14, 'rgba(230,110,110,0.35)')
+  blush(ctx, 332, 245, 14, 'rgba(230,110,110,0.35)')
+}
+
+// Flutter: a fairy with butterfly wings and a petal dress.
+function flutter(ctx: Ctx) {
+  // wings
+  for (const side of [-1, 1]) {
+    shape(ctx, '#ffc3e0', () => ellipse(ctx, 256 + side * 95, 230, 85, 55, side * -0.5), 5)
+    shape(ctx, '#c9b6f5', () => ellipse(ctx, 256 + side * 80, 320, 65, 42, side * 0.5), 5)
+    ctx.fillStyle = 'rgba(255,255,255,0.8)'
+    for (const [dx, dy] of [[100, 225], [75, 320]] as const) {
       ctx.beginPath()
-      ellipse(ctx, x, 432, 11, 15)
-      ctx.fillStyle = '#fff4e0'
+      ellipse(ctx, 256 + side * dx, dy, 12, 12)
       ctx.fill()
     }
   }
-  // shoes
-  shape(ctx, '#f4c430', () => ellipse(ctx, 205, 486, 42, 18))
-  shape(ctx, '#f4c430', () => ellipse(ctx, 307, 486, 42, 18))
-}
-
-function armWave(ctx: Ctx, side: number, color: string, glove: boolean) {
-  const sx = 256 + side * 60
+  // legs
   line(ctx, () => {
-    ctx.moveTo(sx, 405)
-    ctx.quadraticCurveTo(sx + side * 60, 380, sx + side * 80, 330)
-  }, 22, INK)
-  line(ctx, () => {
-    ctx.moveTo(sx, 405)
-    ctx.quadraticCurveTo(sx + side * 60, 380, sx + side * 80, 330)
-  }, 12, color)
-  if (glove) shape(ctx, '#ffffff', () => ellipse(ctx, sx + side * 84, 318, 24, 22), 5)
-}
-
-function mickey(ctx: Ctx) {
-  armWave(ctx, -1, '#1c1c1c', true)
-  armWave(ctx, 1, '#1c1c1c', true)
-  mickeyBody(ctx, false)
-  mickeyHead(ctx, false)
-}
-
-function minnie(ctx: Ctx) {
-  armWave(ctx, -1, '#1c1c1c', true)
-  armWave(ctx, 1, '#1c1c1c', true)
-  mickeyBody(ctx, true)
-  mickeyHead(ctx, true)
-}
-
-function elsa(ctx: Ctx) {
-  // cape
-  shape(ctx, '#bfe6f7', () => {
-    ctx.moveTo(200, 230)
-    ctx.quadraticCurveTo(120, 380, 110, 490)
-    ctx.lineTo(402, 490)
-    ctx.quadraticCurveTo(392, 380, 312, 230)
+    ctx.moveTo(240, 420)
+    ctx.lineTo(236, 465)
+    ctx.moveTo(272, 420)
+    ctx.lineTo(276, 465)
+  }, 8)
+  shape(ctx, '#d9557a', () => ellipse(ctx, 232, 468, 14, 8), 4)
+  shape(ctx, '#d9557a', () => ellipse(ctx, 280, 468, 14, 8), 4)
+  // dress (petal skirt)
+  shape(ctx, '#f27ba6', () => {
+    ctx.moveTo(226, 280)
+    ctx.lineTo(286, 280)
+    ctx.quadraticCurveTo(330, 360, 320, 420)
+    ctx.quadraticCurveTo(290, 405, 276, 425)
+    ctx.quadraticCurveTo(256, 405, 236, 425)
+    ctx.quadraticCurveTo(222, 405, 192, 420)
+    ctx.quadraticCurveTo(182, 360, 226, 280)
     ctx.closePath()
-  }, 5)
-  // dress
-  shape(ctx, '#5fb8e6', () => poly(ctx, [[215, 250], [297, 250], [350, 490], [162, 490]]))
-  shape(ctx, '#8fd3f0', () => poly(ctx, [[222, 255], [290, 255], [300, 340], [212, 340]]), 0)
-  // sparkles on dress
-  ctx.fillStyle = 'rgba(255,255,255,0.85)'
-  for (const [x, y] of [[230, 380], [280, 400], [250, 440], [210, 460], [305, 460]] as const) {
-    ctx.beginPath()
-    ellipse(ctx, x, y, 4, 4)
-    ctx.fill()
-  }
+  })
   // arms
   line(ctx, () => {
-    ctx.moveTo(222, 270)
-    ctx.lineTo(170, 330)
-  }, 18, '#5fb8e6')
+    ctx.moveTo(228, 290)
+    ctx.lineTo(190, 330)
+    ctx.moveTo(284, 290)
+    ctx.quadraticCurveTo(320, 270, 335, 235)
+  }, 12, '#f6d3b8')
+  // hair
+  shape(ctx, '#c4623a', () => ellipse(ctx, 256, 200, 78, 80))
+  // antennae
   line(ctx, () => {
-    ctx.moveTo(290, 270)
-    ctx.quadraticCurveTo(340, 250, 360, 200)
-  }, 18, '#5fb8e6')
-  // hair back
-  shape(ctx, '#f3e3b0', () => ellipse(ctx, 256, 160, 80, 90))
-  // neck
-  shape(ctx, '#f6d3b8', () => {
-    ctx.moveTo(240, 215)
-    ctx.lineTo(272, 215)
-    ctx.lineTo(272, 255)
-    ctx.lineTo(240, 255)
-    ctx.closePath()
-  }, 0)
+    ctx.moveTo(236, 130)
+    ctx.quadraticCurveTo(220, 100, 205, 100)
+    ctx.moveTo(276, 130)
+    ctx.quadraticCurveTo(292, 100, 307, 100)
+  }, 5)
   // face
-  shape(ctx, '#f6d3b8', () => ellipse(ctx, 256, 165, 58, 66))
-  // hair front
-  shape(ctx, '#f3e3b0', () => {
-    ctx.moveTo(196, 160)
-    ctx.quadraticCurveTo(200, 90, 256, 92)
-    ctx.quadraticCurveTo(312, 90, 316, 160)
-    ctx.quadraticCurveTo(300, 125, 270, 135)
-    ctx.quadraticCurveTo(240, 150, 196, 160)
-  }, 5)
-  // braid over shoulder
-  shape(ctx, '#f3e3b0', () => {
-    ctx.moveTo(300, 200)
-    ctx.quadraticCurveTo(345, 260, 320, 350)
-    ctx.quadraticCurveTo(300, 360, 296, 340)
-    ctx.quadraticCurveTo(318, 270, 285, 215)
+  shape(ctx, '#f6d3b8', () => ellipse(ctx, 256, 205, 56, 58))
+  // bangs
+  shape(ctx, '#c4623a', () => {
+    ctx.moveTo(200, 195)
+    ctx.quadraticCurveTo(210, 135, 256, 140)
+    ctx.quadraticCurveTo(302, 135, 312, 195)
+    ctx.quadraticCurveTo(290, 170, 256, 178)
+    ctx.quadraticCurveTo(222, 170, 200, 195)
     ctx.closePath()
   }, 5)
-  line(ctx, () => {
-    ctx.moveTo(312, 240)
-    ctx.lineTo(326, 246)
-    ctx.moveTo(310, 275)
-    ctx.lineTo(326, 280)
-    ctx.moveTo(306, 310)
-    ctx.lineTo(322, 314)
-  }, 3, '#c9b27a')
-  eye(ctx, 236, 168, 11, '#3b82c4')
-  eye(ctx, 276, 168, 11, '#3b82c4')
-  smile(ctx, 256, 196, 12, 3)
-  blush(ctx, 222, 188, 7, 'rgba(240,140,150,0.6)')
-  blush(ctx, 290, 188, 7, 'rgba(240,140,150,0.6)')
+  dotEye(ctx, 234, 210, 10)
+  dotEye(ctx, 278, 210, 10)
+  smile(ctx, 256, 228, 11, 4)
+  blush(ctx, 216, 226, 10, 'rgba(230,110,110,0.4)')
+  blush(ctx, 296, 226, 10, 'rgba(230,110,110,0.4)')
 }
 
-function olaf(ctx: Ctx) {
-  // hair twigs
-  line(ctx, () => {
-    ctx.moveTo(240, 80)
-    ctx.lineTo(215, 30)
-    ctx.moveTo(256, 76)
-    ctx.lineTo(262, 22)
-    ctx.moveTo(272, 80)
-    ctx.lineTo(300, 36)
-  }, 6, '#6b4226')
-  // arms
-  line(ctx, () => {
-    ctx.moveTo(190, 290)
-    ctx.lineTo(110, 250)
-    ctx.moveTo(122, 258)
-    ctx.lineTo(100, 230)
-    ctx.moveTo(322, 290)
-    ctx.lineTo(400, 250)
-    ctx.moveTo(390, 258)
-    ctx.lineTo(412, 230)
-  }, 7, '#6b4226')
-  // bottom
-  shape(ctx, '#ffffff', () => ellipse(ctx, 256, 400, 105, 90))
-  // middle
-  shape(ctx, '#ffffff', () => ellipse(ctx, 256, 280, 78, 68))
-  // buttons
-  for (const y of [262, 296]) {
-    ctx.beginPath()
-    ellipse(ctx, 256, y, 8, 8)
-    ctx.fillStyle = '#2a1a12'
-    ctx.fill()
-  }
-  // head
-  shape(ctx, '#ffffff', () => ellipse(ctx, 256, 160, 82, 78))
-  // eyes
-  dotEye(ctx, 230, 150, 11)
-  dotEye(ctx, 282, 150, 11)
-  line(ctx, () => {
-    ctx.moveTo(214, 128)
-    ctx.quadraticCurveTo(230, 120, 244, 128)
-    ctx.moveTo(268, 128)
-    ctx.quadraticCurveTo(282, 120, 298, 128)
-  }, 4)
-  // carrot nose
-  shape(ctx, '#f28c28', () => poly(ctx, [[256, 162], [330, 176], [256, 186]]), 4)
-  // teeth smile
-  shape(ctx, '#ffffff', () => {
-    ctx.moveTo(214, 196)
-    ctx.quadraticCurveTo(256, 240, 298, 196)
-    ctx.closePath()
-  }, 4)
-  line(ctx, () => {
-    ctx.moveTo(235, 200)
-    ctx.lineTo(235, 214)
-    ctx.moveTo(256, 202)
-    ctx.lineTo(256, 220)
-    ctx.moveTo(277, 200)
-    ctx.lineTo(277, 214)
-  }, 3)
-}
-
-function stitch(ctx: Ctx) {
-  // ears
-  shape(ctx, '#3f6fc4', () => {
-    ctx.moveTo(170, 190)
-    ctx.quadraticCurveTo(60, 150, 30, 60)
-    ctx.quadraticCurveTo(120, 70, 200, 130)
+// Pippin: a knight kid with a wooden sword and a little pot helmet.
+function pippin(ctx: Ctx) {
+  // legs
+  shape(ctx, '#5b4a8a', () => ellipse(ctx, 228, 440, 18, 30))
+  shape(ctx, '#5b4a8a', () => ellipse(ctx, 284, 440, 18, 30))
+  shape(ctx, '#6b4a2e', () => ellipse(ctx, 224, 466, 24, 11))
+  shape(ctx, '#6b4a2e', () => ellipse(ctx, 288, 466, 24, 11))
+  // tunic
+  shape(ctx, '#e2703a', () => {
+    ctx.moveTo(206, 290)
+    ctx.lineTo(306, 290)
+    ctx.lineTo(326, 420)
+    ctx.lineTo(186, 420)
     ctx.closePath()
   })
-  shape(ctx, '#3f6fc4', () => {
-    ctx.moveTo(342, 190)
-    ctx.quadraticCurveTo(452, 150, 482, 60)
-    ctx.quadraticCurveTo(392, 70, 312, 130)
+  shape(ctx, '#f2c14e', () => {
+    ctx.moveTo(186, 400)
+    ctx.lineTo(326, 400)
+    ctx.lineTo(326, 420)
+    ctx.lineTo(186, 420)
+    ctx.closePath()
+  }, 4)
+  // shield
+  shape(ctx, '#5aa0d6', () => {
+    ctx.moveTo(140, 320)
+    ctx.lineTo(200, 320)
+    ctx.lineTo(200, 370)
+    ctx.quadraticCurveTo(170, 405, 140, 370)
     ctx.closePath()
   })
-  shape(ctx, '#d98fb5', () => {
-    ctx.moveTo(160, 172)
-    ctx.quadraticCurveTo(90, 140, 58, 82)
-    ctx.quadraticCurveTo(120, 92, 182, 140)
-    ctx.closePath()
-  }, 0)
-  shape(ctx, '#d98fb5', () => {
-    ctx.moveTo(352, 172)
-    ctx.quadraticCurveTo(422, 140, 454, 82)
-    ctx.quadraticCurveTo(392, 92, 330, 140)
-    ctx.closePath()
-  }, 0)
-  // feet
-  shape(ctx, '#3f6fc4', () => ellipse(ctx, 200, 470, 40, 20))
-  shape(ctx, '#3f6fc4', () => ellipse(ctx, 312, 470, 40, 20))
-  // body
-  shape(ctx, '#3f6fc4', () => ellipse(ctx, 256, 390, 95, 85))
-  shape(ctx, '#9cc3ea', () => ellipse(ctx, 256, 405, 60, 60), 0)
-  // arms
-  shape(ctx, '#3f6fc4', () => ellipse(ctx, 160, 390, 26, 46, 0.4))
-  shape(ctx, '#3f6fc4', () => ellipse(ctx, 352, 390, 26, 46, -0.4))
-  // head
-  shape(ctx, '#3f6fc4', () => ellipse(ctx, 256, 230, 140, 115))
-  // head tuft
-  shape(ctx, '#3f6fc4', () => poly(ctx, [[236, 120], [256, 80], [276, 120]]), 5)
-  // eye patches
-  shape(ctx, '#2b4f96', () => ellipse(ctx, 196, 225, 42, 50, 0.3), 0)
-  shape(ctx, '#2b4f96', () => ellipse(ctx, 316, 225, 42, 50, -0.3), 0)
-  eye(ctx, 200, 228, 30, '#15151a')
-  eye(ctx, 312, 228, 30, '#15151a')
-  // muzzle
-  shape(ctx, '#9cc3ea', () => ellipse(ctx, 256, 292, 62, 40), 0)
-  shape(ctx, '#1c2a55', () => ellipse(ctx, 256, 272, 20, 13), 3)
+  star(ctx, 170, 350, 16, '#ffe27a', 3)
+  // sword arm
   line(ctx, () => {
-    ctx.moveTo(220, 305)
-    ctx.quadraticCurveTo(256, 330, 292, 305)
+    ctx.moveTo(304, 305)
+    ctx.lineTo(345, 330)
+  }, 16, '#e2703a')
+  // wooden sword
+  shape(ctx, '#c99458', () => {
+    ctx.moveTo(338, 320)
+    ctx.lineTo(372, 190)
+    ctx.quadraticCurveTo(384, 170, 392, 192)
+    ctx.lineTo(360, 326)
+    ctx.closePath()
   }, 5)
+  line(ctx, () => {
+    ctx.moveTo(326, 318)
+    ctx.lineTo(372, 332)
+  }, 10, '#8a5a34')
+  // head
+  shape(ctx, '#e8b88e', () => ellipse(ctx, 256, 225, 62, 60))
+  // helmet (pot with a brim)
+  shape(ctx, '#a9b4c2', () => {
+    ctx.moveTo(190, 210)
+    ctx.bezierCurveTo(190, 120, 322, 120, 322, 210)
+    ctx.closePath()
+  })
+  shape(ctx, '#8e9aaa', () => ellipse(ctx, 256, 212, 80, 12), 5)
+  shape(ctx, '#e2554f', () => {
+    ctx.moveTo(256, 140)
+    ctx.quadraticCurveTo(300, 80, 330, 110)
+    ctx.quadraticCurveTo(300, 120, 270, 150)
+    ctx.closePath()
+  }, 5)
+  dotEye(ctx, 234, 232, 10)
+  dotEye(ctx, 278, 232, 10)
+  smile(ctx, 256, 250, 12, 4)
+  blush(ctx, 214, 246, 10, 'rgba(230,110,110,0.4)')
+  blush(ctx, 298, 246, 10, 'rgba(230,110,110,0.4)')
 }
 
-function moana(ctx: Ctx) {
-  // hair back
-  shape(ctx, '#2b1b14', () => {
-    ctx.moveTo(170, 170)
-    ctx.quadraticCurveTo(150, 40, 256, 40)
-    ctx.quadraticCurveTo(362, 40, 342, 170)
-    ctx.quadraticCurveTo(380, 300, 350, 380)
-    ctx.lineTo(162, 380)
-    ctx.quadraticCurveTo(132, 300, 170, 170)
+// Luna: a unicorn with a curly mane in sunset colours.
+function luna(ctx: Ctx) {
+  // tail
+  shape(ctx, '#f29ac0', () => {
+    ctx.moveTo(130, 330)
+    ctx.quadraticCurveTo(60, 350, 70, 430)
+    ctx.quadraticCurveTo(100, 400, 110, 440)
+    ctx.quadraticCurveTo(130, 400, 150, 380)
+    ctx.closePath()
   })
   // legs
-  shape(ctx, '#b8744a', () => {
-    ctx.moveTo(222, 420)
-    ctx.lineTo(246, 420)
-    ctx.lineTo(244, 480)
-    ctx.lineTo(222, 480)
-    ctx.closePath()
-  }, 4)
-  shape(ctx, '#b8744a', () => {
-    ctx.moveTo(266, 420)
-    ctx.lineTo(290, 420)
-    ctx.lineTo(290, 480)
-    ctx.lineTo(268, 480)
-    ctx.closePath()
-  }, 4)
-  // skirt
-  shape(ctx, '#efe2c4', () => poly(ctx, [[200, 330], [312, 330], [335, 440], [177, 440]]))
-  line(ctx, () => {
-    ctx.moveTo(196, 350)
-    ctx.lineTo(316, 350)
-    ctx.moveTo(210, 400)
-    ctx.quadraticCurveTo(256, 415, 302, 400)
-  }, 4, '#b5432f')
-  // top
-  shape(ctx, '#c8432f', () => {
-    ctx.moveTo(206, 240)
-    ctx.lineTo(306, 240)
-    ctx.lineTo(312, 335)
-    ctx.lineTo(200, 335)
+  for (const x of [180, 225, 290, 335]) shape(ctx, '#fbf7f2', () => ellipse(ctx, x, 420, 18, 45), 6)
+  for (const x of [180, 225, 290, 335]) shape(ctx, '#d8c3e8', () => ellipse(ctx, x, 460, 18, 10), 4)
+  // body
+  shape(ctx, '#fbf7f2', () => ellipse(ctx, 250, 350, 125, 75))
+  // neck and head
+  shape(ctx, '#fbf7f2', () => {
+    ctx.moveTo(310, 330)
+    ctx.quadraticCurveTo(330, 220, 350, 190)
+    ctx.lineTo(410, 210)
+    ctx.quadraticCurveTo(400, 280, 380, 350)
     ctx.closePath()
   })
+  shape(ctx, '#fbf7f2', () => ellipse(ctx, 385, 200, 62, 48, -0.2))
+  // muzzle
+  shape(ctx, '#f7dfe6', () => ellipse(ctx, 432, 222, 26, 20, -0.2), 5)
+  ctx.fillStyle = INK
+  ctx.beginPath()
+  ellipse(ctx, 440, 222, 4, 5)
+  ctx.fill()
+  // ear
+  shape(ctx, '#fbf7f2', () => {
+    ctx.moveTo(350, 165)
+    ctx.lineTo(345, 120)
+    ctx.lineTo(375, 150)
+    ctx.closePath()
+  }, 5)
+  // horn (spiral)
+  shape(ctx, '#f6d36b', () => {
+    ctx.moveTo(380, 158)
+    ctx.lineTo(405, 60)
+    ctx.lineTo(400, 160)
+    ctx.closePath()
+  }, 5)
+  line(ctx, () => {
+    ctx.moveTo(386, 135)
+    ctx.lineTo(402, 128)
+    ctx.moveTo(391, 110)
+    ctx.lineTo(404, 104)
+    ctx.moveTo(396, 86)
+    ctx.lineTo(405, 82)
+  }, 3, '#c99a2e')
+  // mane curls
+  const mane = ['#f29ac0', '#f6b26b', '#ffe27a', '#b9a3ee']
+  mane.forEach((c, i) => {
+    shape(ctx, c, () => ellipse(ctx, 338 - i * 6, 175 + i * 42, 30, 26, 0.3), 5)
+  })
+  // forelock
+  shape(ctx, '#f29ac0', () => ellipse(ctx, 372, 160, 22, 16, -0.3), 5)
+  bigEye(ctx, 392, 196, 15, '#5a3a7a')
+  smile(ctx, 425, 232, 8, 3)
+  blush(ctx, 380, 225, 10, 'rgba(230,110,110,0.35)')
+  // little sparkle
+  star(ctx, 110, 200, 18, '#ffe27a', 4)
+}
+
+// Orin: a moon owl, midnight blue with a crescent on its chest.
+function orin(ctx: Ctx) {
+  // feet
+  shape(ctx, '#e0a94a', () => ellipse(ctx, 222, 455, 22, 11))
+  shape(ctx, '#e0a94a', () => ellipse(ctx, 290, 455, 22, 11))
+  // ear tufts
+  shape(ctx, '#3d4478', () => {
+    ctx.moveTo(160, 190)
+    ctx.lineTo(140, 110)
+    ctx.lineTo(215, 160)
+    ctx.closePath()
+  })
+  shape(ctx, '#3d4478', () => {
+    ctx.moveTo(352, 190)
+    ctx.lineTo(372, 110)
+    ctx.lineTo(297, 160)
+    ctx.closePath()
+  })
+  // body
+  shape(ctx, '#3d4478', () => ellipse(ctx, 256, 310, 125, 150))
+  // wings
+  shape(ctx, '#313866', () => ellipse(ctx, 142, 330, 28, 80, 0.15))
+  shape(ctx, '#313866', () => ellipse(ctx, 370, 330, 28, 80, -0.15))
+  // face discs
+  shape(ctx, '#c9cdea', () => ellipse(ctx, 212, 240, 50, 52), 5)
+  shape(ctx, '#c9cdea', () => ellipse(ctx, 300, 240, 50, 52), 5)
+  bigEye(ctx, 212, 240, 26, '#f2b134')
+  bigEye(ctx, 300, 240, 26, '#f2b134')
+  // beak
+  shape(ctx, '#e0a94a', () => {
+    ctx.moveTo(244, 270)
+    ctx.lineTo(268, 270)
+    ctx.lineTo(256, 292)
+    ctx.closePath()
+  }, 4)
+  // belly with crescent moon
+  shape(ctx, '#dfe2f5', () => ellipse(ctx, 256, 370, 72, 70), 5)
+  ctx.save()
+  ctx.beginPath()
+  ellipse(ctx, 256, 370, 40, 40)
+  ctx.fillStyle = '#f6d36b'
+  ctx.fill()
+  ctx.beginPath()
+  ellipse(ctx, 274, 360, 34, 34)
+  ctx.fillStyle = '#dfe2f5'
+  ctx.fill()
+  ctx.restore()
+}
+
+// Rosalind: a princess with deep brown skin, curly black hair, a rose-pink gown and a flower crown.
+function rosalind(ctx: Ctx) {
+  const skin = '#8d5a3b'
+  // hair back
+  shape(ctx, '#241a1a', () => ellipse(ctx, 256, 200, 92, 95))
+  // gown
+  shape(ctx, '#e8618c', () => {
+    ctx.moveTo(222, 285)
+    ctx.lineTo(290, 285)
+    ctx.quadraticCurveTo(350, 380, 370, 480)
+    ctx.lineTo(142, 480)
+    ctx.quadraticCurveTo(162, 380, 222, 285)
+    ctx.closePath()
+  })
+  shape(ctx, '#f7a8c2', () => {
+    ctx.moveTo(150, 455)
+    ctx.quadraticCurveTo(256, 440, 362, 455)
+    ctx.lineTo(370, 480)
+    ctx.lineTo(142, 480)
+    ctx.closePath()
+  }, 4)
+  // bodice trim
+  shape(ctx, '#f7c948', () => {
+    ctx.moveTo(224, 282)
+    ctx.lineTo(288, 282)
+    ctx.lineTo(292, 300)
+    ctx.lineTo(220, 300)
+    ctx.closePath()
+  }, 4)
   // arms
   line(ctx, () => {
-    ctx.moveTo(210, 255)
-    ctx.lineTo(170, 330)
-    ctx.moveTo(302, 255)
-    ctx.quadraticCurveTo(340, 230, 360, 190)
-  }, 20, '#b8744a')
-  // necklace
-  line(ctx, () => {
-    ctx.moveTo(226, 238)
-    ctx.quadraticCurveTo(256, 270, 286, 238)
-  }, 4, '#4f8fa8')
-  shape(ctx, '#6fc3d6', () => ellipse(ctx, 256, 262, 9, 11), 3)
+    ctx.moveTo(224, 300)
+    ctx.quadraticCurveTo(190, 330, 180, 370)
+    ctx.moveTo(288, 300)
+    ctx.quadraticCurveTo(325, 320, 340, 290)
+  }, 16, skin)
+  // neck
+  shape(ctx, skin, () => {
+    ctx.moveTo(240, 250)
+    ctx.lineTo(272, 250)
+    ctx.lineTo(272, 290)
+    ctx.lineTo(240, 290)
+    ctx.closePath()
+  }, 0)
   // face
-  shape(ctx, '#b8744a', () => ellipse(ctx, 256, 165, 62, 66))
-  // hair front
-  shape(ctx, '#2b1b14', () => {
-    ctx.moveTo(192, 160)
-    ctx.quadraticCurveTo(190, 80, 256, 82)
-    ctx.quadraticCurveTo(322, 80, 320, 160)
-    ctx.quadraticCurveTo(310, 120, 280, 118)
-    ctx.quadraticCurveTo(250, 150, 192, 160)
-  }, 5)
-  // flower
-  for (let i = 0; i < 5; i += 1) {
-    const a = (i / 5) * Math.PI * 2
-    ctx.beginPath()
-    ellipse(ctx, 310 + Math.cos(a) * 11, 118 + Math.sin(a) * 11, 8, 8)
-    ctx.fillStyle = '#ffffff'
-    ctx.fill()
+  shape(ctx, skin, () => ellipse(ctx, 256, 200, 58, 62))
+  // curls framing the face
+  for (const [x, y] of [[196, 170], [200, 215], [316, 170], [312, 215], [222, 132], [290, 132]] as const) {
+    shape(ctx, '#241a1a', () => ellipse(ctx, x, y, 24, 24), 4)
   }
-  ctx.beginPath()
-  ellipse(ctx, 310, 118, 5, 5)
-  ctx.fillStyle = '#f4c430'
-  ctx.fill()
-  eye(ctx, 232, 170, 12, '#4a2c1a')
-  eye(ctx, 280, 170, 12, '#4a2c1a')
-  smile(ctx, 256, 196, 14, 4)
+  // flower crown
+  flower(ctx, 214, 128, 15, '#ffd1e3')
+  flower(ctx, 256, 116, 17, '#fff1a8', '#f29ac0')
+  flower(ctx, 298, 128, 15, '#ffd1e3')
+  dotEye(ctx, 234, 204, 10)
+  dotEye(ctx, 278, 204, 10)
+  smile(ctx, 256, 224, 12, 4)
+  blush(ctx, 214, 222, 11, 'rgba(240,120,130,0.45)')
+  blush(ctx, 298, 222, 11, 'rgba(240,120,130,0.45)')
 }
 
 const PAINTERS: Record<BuddyId, (ctx: Ctx) => void> = {
-  pikachu,
-  charmander,
-  squirtle,
-  bulbasaur,
-  jigglypuff,
-  eevee,
-  psyduck,
-  mickey,
-  minnie,
-  elsa,
-  olaf,
-  stitch,
-  moana,
+  pip,
+  fern,
+  nimbus,
+  morel,
+  pebble,
+  lumi,
+  bramble,
+  flutter,
+  pippin,
+  luna,
+  orin,
+  rosalind,
 }
 
 export function buddyTexture(id: BuddyId): HTMLCanvasElement {
@@ -810,52 +784,52 @@ export function buddyTexture(id: BuddyId): HTMLCanvasElement {
   return canvas
 }
 
-export function pokeballTexture(open: boolean): HTMLCanvasElement {
+/** Surprise flower: a closed bud, or opened into a bloom with a star inside. */
+export function surpriseFlowerTexture(open: boolean): HTMLCanvasElement {
   const size = 256
   const canvas = document.createElement('canvas')
   canvas.width = size
   canvas.height = size
   const ctx = canvas.getContext('2d')!
-  const cx = 128
-  const cy = open ? 150 : 128
-  const r = 100
-  if (open) {
-    // top half lifted
-    ctx.save()
-    // hinge the lid open around its left edge
-    ctx.translate(cx - r, cy - 34)
-    ctx.rotate(-0.55)
-    ctx.translate(-(cx - r), -cy)
-    shape(ctx, '#ee3b3b', () => {
-      ctx.arc(cx, cy, r, Math.PI, 0)
-      ctx.closePath()
-    }, 8)
-    ctx.restore()
-  }
-  shape(ctx, '#fbfbfb', () => {
-    ctx.arc(cx, cy, r, 0, Math.PI)
-    ctx.closePath()
-  }, 8)
-  if (!open) {
-    shape(ctx, '#ee3b3b', () => {
-      ctx.arc(cx, cy, r, Math.PI, 0)
-      ctx.closePath()
-    }, 8)
-  } else {
-    // inside glow
-    const g = ctx.createRadialGradient(cx, cy - 10, 4, cx, cy, r)
-    g.addColorStop(0, 'rgba(255,255,220,0.95)')
-    g.addColorStop(1, 'rgba(255,220,120,0)')
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, size, size)
-  }
+  ctx.lineJoin = 'round'
+  ctx.lineCap = 'round'
+  // stem and leaves
   line(ctx, () => {
-    ctx.moveTo(cx - r, cy)
-    ctx.lineTo(cx - 30, cy)
-    ctx.moveTo(cx + 30, cy)
-    ctx.lineTo(cx + r, cy)
-  }, 12)
-  shape(ctx, '#ffffff', () => ellipse(ctx, cx, cy, 28, 28), 10)
-  shape(ctx, '#dddddd', () => ellipse(ctx, cx, cy, 12, 12), 5)
+    ctx.moveTo(128, 170)
+    ctx.quadraticCurveTo(124, 210, 128, 246)
+  }, 12, '#3f7336')
+  shape(ctx, '#6fb35a', () => ellipse(ctx, 96, 214, 30, 13, -0.4), 5)
+  shape(ctx, '#6fb35a', () => ellipse(ctx, 160, 222, 30, 13, 0.4), 5)
+  if (!open) {
+    // leaves wrapped around a bud
+    shape(ctx, '#f48fb1', () => {
+      ctx.moveTo(128, 50)
+      ctx.bezierCurveTo(190, 90, 180, 170, 128, 180)
+      ctx.bezierCurveTo(76, 170, 66, 90, 128, 50)
+      ctx.closePath()
+    })
+    shape(ctx, '#6fb35a', () => {
+      ctx.moveTo(128, 182)
+      ctx.quadraticCurveTo(84, 170, 80, 110)
+      ctx.quadraticCurveTo(104, 140, 128, 150)
+      ctx.quadraticCurveTo(152, 140, 176, 110)
+      ctx.quadraticCurveTo(172, 170, 128, 182)
+      ctx.closePath()
+    }, 5)
+  } else {
+    for (let i = 0; i < 7; i += 1) {
+      const a = -Math.PI / 2 + (i * Math.PI * 2) / 7
+      shape(ctx, i % 2 ? '#f7a8c4' : '#f48fb1', () => ellipse(ctx, 128 + Math.cos(a) * 52, 112 + Math.sin(a) * 52, 34, 30, a), 5)
+    }
+    const g = ctx.createRadialGradient(128, 112, 4, 128, 112, 50)
+    g.addColorStop(0, 'rgba(255,250,200,1)')
+    g.addColorStop(1, 'rgba(255,230,120,0.2)')
+    ctx.fillStyle = g
+    ctx.beginPath()
+    ellipse(ctx, 128, 112, 44, 44)
+    ctx.fill()
+    star(ctx, 128, 112, 30, '#ffd23f', 4)
+  }
   return canvas
 }
+

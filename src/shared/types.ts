@@ -1,6 +1,6 @@
 export type Mode = 'worlds' | 'adventure' | 'marble'
 
-export type WorldId = 'ocean' | 'space' | 'jungle' | 'pokemon' | 'disney'
+export type WorldId = 'ocean' | 'space' | 'jungle' | 'meadow' | 'castle'
 
 export type TemplateId =
   | 'fish'
@@ -11,12 +11,12 @@ export type TemplateId =
   | 'planet'
   | 'dino'
   | 'critter'
-  | 'pikachu'
-  | 'pokeball'
-  | 'charmander'
-  | 'squirtle'
-  | 'mickey'
-  | 'olaf'
+  | 'pip'
+  | 'fern'
+  | 'nimbus'
+  | 'pebble'
+  | 'bramble'
+  | 'rosalind'
   | 'castle'
   | 'crown'
   | 'free'
@@ -110,12 +110,12 @@ export const CREATURE_KINDS: CreatureKind[] = [
   'planet',
   'dino',
   'critter',
-  'pikachu',
-  'pokeball',
-  'charmander',
-  'squirtle',
-  'mickey',
-  'olaf',
+  'pip',
+  'fern',
+  'nimbus',
+  'pebble',
+  'bramble',
+  'rosalind',
   'castle',
   'crown',
 ]
@@ -129,12 +129,12 @@ export const TEMPLATE_CHOICES: { id: TemplateId; label: string }[] = [
   { id: 'planet', label: 'Planet' },
   { id: 'dino', label: 'Dino' },
   { id: 'critter', label: 'Critter' },
-  { id: 'pikachu', label: 'Pikachu' },
-  { id: 'pokeball', label: 'Poke Ball' },
-  { id: 'charmander', label: 'Charmander' },
-  { id: 'squirtle', label: 'Squirtle' },
-  { id: 'mickey', label: 'Mickey' },
-  { id: 'olaf', label: 'Olaf' },
+  { id: 'pip', label: 'Pip' },
+  { id: 'fern', label: 'Fern' },
+  { id: 'nimbus', label: 'Nimbus' },
+  { id: 'pebble', label: 'Pebble' },
+  { id: 'bramble', label: 'Bramble' },
+  { id: 'rosalind', label: 'Rosalind' },
   { id: 'castle', label: 'Castle' },
   { id: 'crown', label: 'Crown' },
   { id: 'free', label: 'Free Draw' },
@@ -143,8 +143,8 @@ export const TEMPLATE_CHOICES: { id: TemplateId; label: string }[] = [
 export function templatesFor(world: WorldId): TemplateId[] {
   if (world === 'ocean') return ['fish', 'turtle', 'shark', 'free', 'dino', 'critter', 'rocket', 'ufo', 'planet']
   if (world === 'space') return ['rocket', 'ufo', 'planet', 'free', 'fish', 'turtle', 'shark', 'dino', 'critter']
-  if (world === 'pokemon') return ['pikachu', 'pokeball', 'charmander', 'squirtle', 'free', 'critter', 'dino', 'fish', 'turtle']
-  if (world === 'disney') return ['mickey', 'olaf', 'castle', 'crown', 'free', 'critter', 'planet', 'fish', 'turtle']
+  if (world === 'meadow') return ['pip', 'fern', 'nimbus', 'pebble', 'free', 'critter', 'dino', 'fish', 'turtle']
+  if (world === 'castle') return ['bramble', 'rosalind', 'castle', 'crown', 'free', 'critter', 'planet', 'fish', 'turtle']
   return ['dino', 'critter', 'free', 'fish', 'turtle', 'shark', 'rocket', 'ufo', 'planet']
 }
 
@@ -152,8 +152,8 @@ export function resolveKind(template: TemplateId, world: WorldId): CreatureKind 
   if (template === 'free') {
     if (world === 'space') return 'rocket'
     if (world === 'jungle') return 'dino'
-    if (world === 'pokemon') return 'pikachu'
-    if (world === 'disney') return 'mickey'
+    if (world === 'meadow') return 'pip'
+    if (world === 'castle') return 'bramble'
     return 'fish'
   }
   return template

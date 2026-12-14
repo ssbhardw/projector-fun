@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import type { Creature, WorldId } from '../shared/types'
 import { buildCreature, tickCreature } from './creatures'
 import { disposeObject, makeTexture, textureFromURL } from './paint'
-import { buildDisney, buildPokemon, reactBuddy, type ThemeEnv, type Particles } from './themeWorlds'
+import { buildCastle, buildMeadow, reactBuddy, type ThemeEnv, type Particles } from './themeWorlds'
 
 interface Env {
   tick: (time: number, dt: number) => void
@@ -19,7 +19,7 @@ export interface WorldApi {
   tapAt: (clientX: number, clientY: number, time?: number) => { id: string; x: number; y: number } | null
   /** Screen positions of visible creatures (for tests). */
   creatureSpots: () => Array<{ id: string; x: number; y: number }>
-  /** Screen positions of tappable world buddies (Pokemon / Disney characters), for tests. */
+  /** Screen positions of tappable world buddies (meadow / castle characters), for tests. */
   buddySpots: () => Array<{ id: string; name: string; x: number; y: number }>
 }
 
@@ -97,18 +97,18 @@ export function createWorld(host: HTMLElement): WorldApi {
       hemi.color.set(0xd8ffb0)
       hemi.groundColor.set(0x2f6b22)
       env = buildJungle(envRoot)
-    } else if (world === 'pokemon') {
+    } else if (world === 'meadow') {
       scene.background = new THREE.Color(0x9fd8f5)
       scene.fog = null
       hemi.color.set(0xffffff)
       hemi.groundColor.set(0x6aa84f)
-      env = buildPokemon(envRoot)
-    } else if (world === 'disney') {
+      env = buildMeadow(envRoot)
+    } else if (world === 'castle') {
       scene.background = new THREE.Color(0x2a2266)
       scene.fog = null
       hemi.color.set(0xe0d4ff)
       hemi.groundColor.set(0x4a3a8c)
-      env = buildDisney(envRoot)
+      env = buildCastle(envRoot)
     } else {
       scene.background = new THREE.Color(0x0478b8)
       scene.fog = new THREE.Fog(0x0478b8, 16, 36)

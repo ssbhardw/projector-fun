@@ -33,8 +33,8 @@ const WORLDS: { id: WorldId; label: string }[] = [
   { id: 'ocean', label: 'Ocean' },
   { id: 'space', label: 'Space' },
   { id: 'jungle', label: 'Jungle' },
-  { id: 'pokemon', label: 'Pokemon' },
-  { id: 'disney', label: 'Disney' },
+  { id: 'meadow', label: 'Critter Meadow' },
+  { id: 'castle', label: 'Fairy Castle' },
 ]
 
 export function Draw() {
