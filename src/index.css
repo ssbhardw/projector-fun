@@ -643,6 +643,7 @@ button, a { font: inherit; }
 }
 .template[data-featured='no'] { width: 78px; min-height: 72px; opacity: 0.92; }
 .template-icon { width: 36px; height: 36px; fill: currentColor; stroke: currentColor; stroke-width: 3; }
+.canvas-slot { display: contents; }
 .canvas-frame {
   position: relative;
   flex: 1;
@@ -803,4 +804,239 @@ button, a { font: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .wag, .rain, .swim-fish { animation: none; }
+}
+
+/* ---------- Phone layout ----------
+   Phone layout when the shortest side is under 600px (phones in either orientation).
+   Tablets (shortest side >= 600px) keep the original layout untouched. */
+@media (max-width: 599px), (max-height: 599px) {
+  html, body, #root { height: 100%; height: 100dvh; }
+  html, body { overscroll-behavior: none; }
+  body { -webkit-text-size-adjust: 100%; }
+
+  .draw-app {
+    --pad: 6px;
+    height: 100%;
+    height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .draw-app .draw-main { display: contents; }
+  .draw-app button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .draw-app .draw-canvas, .draw-app .puzzle-input, .draw-app .mini-board { touch-action: none; }
+
+  /* header: one compact row that scrolls sideways if it must */
+  .draw-app .draw-header {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 6px 8px 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .draw-app .draw-header::-webkit-scrollbar { display: none; }
+  .draw-app .room-pill { min-height: 52px; padding: 4px 8px; border-radius: 12px; flex: 0 0 auto; }
+  .draw-app .room-pill strong { font-size: 16px; }
+  .draw-app .room-pill span { display: none; }
+  .draw-app .segmented { flex-wrap: nowrap; gap: 6px; flex: 0 0 auto; }
+  .draw-app .segment { min-width: 56px; min-height: 56px; width: 56px; height: 56px; padding: 2px; border-width: 3px; border-radius: 14px; }
+  .draw-app .segment .pic { width: 44px; height: 44px; }
+  .draw-app .star-pick { gap: 6px; flex: 0 0 auto; }
+  .draw-app .star-pick button { min-width: 56px; min-height: 56px; height: 56px; padding: 4px 6px; border-width: 3px; border-radius: 14px; }
+  .draw-app .star-pick .pic { width: 22px; height: 22px; }
+
+  .draw-app .sketch-column { min-width: 0; min-height: 0; gap: 6px; }
+  .draw-app .template-row { gap: 6px; padding: 2px 2px 6px; min-width: 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .draw-app .template-row::-webkit-scrollbar { display: none; }
+  .draw-app .template, .draw-app .template[data-featured='no'] { width: 56px; min-width: 56px; min-height: 56px; height: 56px; padding: 2px; border-width: 3px; border-radius: 14px; }
+  .draw-app .template .pic { width: 44px; height: 44px; }
+
+  .draw-app .canvas-frame { min-height: 0; border-width: 4px; border-radius: 18px; box-shadow: 4px 4px 0 #24160f; }
+  .draw-app .puzzle-frame {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+    align-self: center;
+    border-width: 4px;
+    border-radius: 18px;
+  }
+  .draw-app .ink-bar { left: 8px; right: 8px; top: 8px; height: 18px; border-width: 3px; }
+
+  /* tools */
+  .draw-app .tool-dock { gap: 6px; min-width: 0; min-height: 0; overflow: auto; scrollbar-width: none; }
+  .draw-app .tool-dock::-webkit-scrollbar { display: none; }
+  .draw-app .swatches { gap: 6px; }
+  .draw-app .swatch { width: 50px; height: 50px; border-width: 3px; flex: 0 0 auto; }
+  .draw-app .brush-row, .draw-app .stamp-row, .draw-app .undo-row { gap: 6px; }
+  .draw-app .brush { min-width: 50px; min-height: 50px; width: 50px; height: 50px; padding: 2px; border-width: 3px; justify-content: center; border-radius: 14px; }
+  .draw-app .stamp-row .chunky.small, .draw-app .undo-row .chunky.small { width: 54px; height: 54px; min-width: 54px; min-height: 54px; padding: 2px; border-width: 3px; border-radius: 14px; }
+  .draw-app .stamp-row .pic, .draw-app .undo-row .pic { width: 42px; height: 42px; }
+
+  .draw-app .send-bar { gap: 8px; padding: 4px 8px 8px; }
+  .draw-app .send-bar .chunky.send-big { min-height: 64px; height: 64px; border-radius: 18px; }
+  .draw-app .hold-clear { width: 64px; height: 64px; border-radius: 18px; touch-action: none; }
+  .draw-app .hold-clear .pic { margin: 0 auto; width: 48px; height: 48px; position: absolute; inset: 0; margin: auto; }
+
+  /* marble mode */
+  .draw-app .marble-pad { padding: 6px 8px; gap: 6px; }
+  .draw-app .marble-pad .chunky.small { min-height: 48px; min-width: 48px; font-size: 15px; padding: 4px 8px; }
+  .draw-app .preset-row .chunky { flex-basis: 120px; }
+  .draw-app .preset-row span { display: none; }
+
+  .join-screen { min-height: 100dvh; padding: 16px; }
+  .join-screen h1 { font-size: 40px; }
+  .room-input { font-size: 48px; }
+}
+
+/* Phone, upright: tools in rows under the canvas, send bar at the bottom */
+@media (max-width: 599px) and (orientation: portrait) {
+  .draw-app { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+  .draw-app .sketch-column { padding: 6px 8px 2px; }
+  .draw-app .tool-dock {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 4px 8px 6px;
+    max-height: 38dvh;
+  }
+  .draw-app .swatches {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 3px 3px 5px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .draw-app .swatches::-webkit-scrollbar { display: none; }
+  .draw-app .brush-row, .draw-app .stamp-row, .draw-app .undo-row { flex-wrap: nowrap; }
+}
+
+/* Phone, sideways: tools in a side rail on the right */
+@media (max-height: 599px) and (orientation: landscape) {
+  .draw-app {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .draw-app .draw-header { grid-column: 1; grid-row: 1; padding: 4px 6px 2px; }
+  .draw-app .sketch-column { grid-column: 1; grid-row: 2; padding: 4px 6px; }
+  .draw-app .send-bar { grid-column: 1; grid-row: 3; padding: 2px 6px 6px; }
+  .draw-app .tool-dock {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    width: 230px;
+    padding: 6px 8px 6px 4px;
+    align-content: flex-start;
+  }
+  .draw-app .tool-dock { display: grid; grid-template-columns: repeat(4, 50px); align-content: start; justify-content: center; }
+  .draw-app .swatches, .draw-app .brush-row, .draw-app .stamp-row, .draw-app .undo-row { display: contents; }
+  .draw-app .template, .draw-app .template[data-featured='no'] { width: 50px; min-width: 50px; min-height: 50px; height: 50px; }
+  .draw-app .template .pic { width: 40px; height: 40px; }
+  .draw-app .send-bar .chunky.send-big { min-height: 56px; height: 56px; }
+  .draw-app .hold-clear { width: 56px; height: 56px; }
+  .draw-app .room-pill { min-height: 50px; }
+  .draw-app .segment, .draw-app .star-pick button { min-height: 50px; height: 50px; }
+  .draw-app .marble-pad { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+}
+@media (max-height: 599px) and (orientation: landscape) and (max-width: 700px) {
+  .draw-app .tool-dock { width: 174px; }
+  .draw-app .tool-dock { grid-template-columns: repeat(3, 50px); }
+}
+/* Phone adventure board keeps its 16:9 shape instead of stretching tall */
+@media (max-width: 599px), (max-height: 599px) {
+  .draw-app .puzzle-frame {
+    flex: 0 1 auto;
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    margin: auto 0;
+  }
+}
+
+@media (max-width: 599px), (max-height: 599px) {
+  .draw-app .sketch-column { container-type: size; }
+  .draw-app .puzzle-frame {
+    width: min(100cqw, calc(100cqh * 16 / 9));
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 16 / 9;
+    margin: auto;
+  }
+}
+@media (max-height: 599px) and (orientation: landscape) and (max-width: 700px) {
+  .draw-app .tool-dock { width: 166px; gap: 4px; }
+  .draw-app .swatch, .draw-app .brush { width: 48px; height: 48px; min-width: 48px; min-height: 48px; }
+  .draw-app .stamp-row .chunky.small, .draw-app .undo-row .chunky.small { width: 48px; height: 48px; min-width: 48px; min-height: 48px; }
+  .draw-app .tool-dock { grid-template-columns: repeat(3, 48px); }
+}
+/* Phone: keep the colouring canvas square like its bitmap, so what the child draws matches the wall */
+@media (max-width: 599px), (max-height: 599px) {
+  .draw-app .canvas-frame {
+    flex: 0 0 auto;
+    width: min(100cqw, 100cqh);
+    height: min(100cqw, 100cqh);
+    min-height: 0;
+    margin: auto;
+  }
+  /* marble mode on phones */
+  .draw-app .marble-pad { min-width: 0; overflow: hidden; container-type: size; }
+  .draw-app .marble-pad .preset-row,
+  .draw-app .marble-pad .tool-switch { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding-bottom: 4px; }
+  .draw-app .marble-pad .preset-row .chunky { flex: 0 0 auto; min-height: 48px; }
+  .draw-app .marble-pad .tool-switch .chunky { flex: 0 0 auto; }
+  .draw-app .mini-board {
+    height: auto;
+    width: min(100cqw, calc(100cqh * 16 / 9));
+    max-width: 100%;
+    max-height: 100%;
+  }
+  .draw-app .marble-pad .send-bar { padding: 0; }
+}
+
+@media (max-width: 599px), (max-height: 599px) {
+  .draw-app .sketch-column { container-type: size; }
+  .draw-app .canvas-slot {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    container-type: size;
+    align-items: center;
+    justify-content: center;
+  }
+  .draw-app .canvas-frame {
+    flex: 0 0 auto;
+    width: min(100cqw, 100cqh);
+    height: min(100cqw, 100cqh);
+    margin: 0;
+  }
+  .draw-app .marble-pad { container-type: normal; }
+  .draw-app .mini-board { width: 100%; height: auto; max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9; }
+}
+@media (max-height: 599px) and (orientation: landscape) {
+  .draw-app .marble-pad { grid-column: 1 / -1; }
+}
+
+@media (max-width: 599px) and (orientation: portrait) {
+  .draw-app .marble-pad .send-bar .chunky.send-big { flex: 1 1 0; width: auto; min-width: 0; }
+}
+/* Phone landscape: picture choices in a vertical strip on the left, so the canvas gets the full height */
+@media (max-height: 599px) and (orientation: landscape) {
+  .draw-app .sketch-column { flex-direction: row; align-items: stretch; }
+  .draw-app .template-row {
+    flex-direction: column;
+    flex: 0 0 auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 2px 4px 2px 2px;
+  }
 }

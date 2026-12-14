@@ -37,6 +37,20 @@ const WORLDS: { id: WorldId; label: string }[] = [
 
 export function Draw() {
   const initial = useMemo(() => resolveRoom('tablet'), [])
+  useEffect(() => {
+    // Phones: stop pinch-zoom and double-tap zoom on the drawing page (iOS Safari ignores user-scalable=no).
+    const block = (event: Event) => event.preventDefault()
+    document.addEventListener('gesturestart', block)
+    document.addEventListener('gesturechange', block)
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]')
+    const previous = meta?.content
+    if (meta) meta.content = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'
+    return () => {
+      document.removeEventListener('gesturestart', block)
+      document.removeEventListener('gesturechange', block)
+      if (meta && previous) meta.content = previous
+    }
+  }, [])
   const [room, setRoom] = useState(initial)
   if (!room) return <JoinRoom onJoin={setRoom} />
   return <DrawSession room={room} />
@@ -314,6 +328,7 @@ function SketchPad({
               color={color}
             />
           ) : (
+          <div className="canvas-slot">
           <div className="canvas-frame">
             <canvas ref={guideRef} className="draw-guide" width={DRAW_SIZE} height={DRAW_SIZE} aria-hidden="true" />
             <canvas
@@ -366,6 +381,7 @@ function SketchPad({
                 drawing.current = false
               }}
             />
+          </div>
           </div>
           )}
         </div>
