@@ -7,6 +7,9 @@ import { sfx } from '../audio/sfx'
 import { kidVoice, phrases } from '../audio/voice'
 import { startPuzzle } from './puzzleRun'
 
+/** How long the win star stays before the next level starts by itself. */
+export const AUTO_NEXT_MS = 7000
+
 export function AdventureStage({
   index,
   strokes,
@@ -109,6 +112,16 @@ export function AdventureStage({
     kidVoice.say(phrases.win(), { delayMs: 500 })
   }, [phase, index])
 
+  // The big win star never stays stuck: after a happy pause it moves on by itself.
+  // (adventure-next only counts while celebrating, so this can't skip a level.)
+  const nextRef = useRef(onNext)
+  nextRef.current = onNext
+  useEffect(() => {
+    if (phase !== 'celebrate') return
+    const timer = window.setTimeout(() => nextRef.current(), AUTO_NEXT_MS)
+    return () => window.clearTimeout(timer)
+  }, [phase, index])
+
   return (
     <div className="adventure puzzle-stage" data-testid="adventure-stage" data-scene={level.id}>
       <canvas ref={canvasRef} className="puzzle-canvas" data-testid="puzzle-canvas" />
@@ -152,9 +165,9 @@ export function AdventureStage({
               />
             ))}
           </div>
-          <div className="yay" data-testid="yay">
+          <button className="yay yay-button" type="button" data-testid="yay" aria-label="Next adventure" onClick={onNext}>
             <span className="yay-star" aria-hidden="true">★</span>
-          </div>
+          </button>
           <button className="chunky next-wall pic-next" type="button" onClick={onNext} data-testid="next-adventure" aria-label="Next adventure">
             <svg viewBox="0 0 64 64" aria-hidden="true">
               <path d="M12 32h32M32 16l16 16-16 16" fill="none" stroke="#24160f" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />

@@ -1,5 +1,5 @@
 import { piecesForPreset } from './presets'
-import { levelsFor } from './levels'
+import { levelsFor, nextAdventureIndex } from './levels'
 import {
   CREATURE_CAP,
   CREATURE_KINDS,
@@ -69,6 +69,12 @@ export function reduce(state: RoomState, action: Action): RoomState {
     }
     case 'clear-creatures':
       return { ...state, creatures: [] }
+    case 'creature-remove':
+      if (!state.creatures.some((creature) => creature.id === action.id)) return state
+      return { ...state, creatures: state.creatures.filter((creature) => creature.id !== action.id) }
+    case 'munch-start':
+      // The muncher is a wall animation; room state only changes as each drawing is eaten.
+      return state
     case 'adventure-stroke': {
       if (state.adventureStrokes.some((stroke) => stroke.id === action.stroke.id)) return state
       if (state.adventureStrokes.length >= 16) return state
@@ -90,14 +96,21 @@ export function reduce(state: RoomState, action: Action): RoomState {
         adventureFails: 0,
       }
     case 'adventure-next':
+      // Only a won adventure moves on, so a button, the remote and the auto-advance can never skip a level.
+      if (state.adventurePhase !== 'celebrate') return state
       return {
         ...state,
-        adventureIndex: (state.adventureIndex + 1) % levelsFor(state.adventureStars).length,
+        adventureIndex: nextAdventureIndex(state.adventureIndex, state.adventureStars),
         adventurePhase: 'prompt',
         adventureStrokes: [],
         adventureFails: 0,
         lastSolution: null,
       }
+    case 'adventure-goto': {
+      const count = levelsFor(state.adventureStars).length || 1
+      const index = ((Math.floor(action.index) % count) + count) % count
+      return { ...state, adventureIndex: index, adventurePhase: 'prompt', adventureStrokes: [], adventureFails: 0, lastSolution: null }
+    }
     case 'marble-add': {
       if (state.pieces.length >= 16) return state
       if (state.pieces.some((piece) => piece.id === action.piece.id)) return state
@@ -199,6 +212,11 @@ export function sanitizeAction(value: unknown): Action | null {
       return { type: 'drawing', creature: action.creature }
     case 'clear-creatures':
       return { type: 'clear-creatures' }
+    case 'creature-remove':
+      if (typeof action.id !== 'string' || action.id.length === 0 || action.id.length > 40) return null
+      return { type: 'creature-remove', id: action.id }
+    case 'munch-start':
+      return { type: 'munch-start' }
     case 'adventure-stroke':
       if (!isStroke(action.stroke)) return null
       return { type: 'adventure-stroke', stroke: action.stroke }
@@ -209,6 +227,9 @@ export function sanitizeAction(value: unknown): Action | null {
       return { type: 'adventure-clear' }
     case 'adventure-next':
       return { type: 'adventure-next' }
+    case 'adventure-goto':
+      if (typeof action.index !== 'number' || !Number.isInteger(action.index) || action.index < 0 || action.index > 99) return null
+      return { type: 'adventure-goto', index: action.index }
     case 'set-stars':
       if (action.stars !== 1 && action.stars !== 2 && action.stars !== 3) return null
       return { type: 'set-stars', stars: action.stars }

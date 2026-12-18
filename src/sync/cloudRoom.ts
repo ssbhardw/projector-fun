@@ -95,6 +95,7 @@ export function connectCloudRoom(opts: {
   onLink: (link: 'connecting' | 'live' | 'local') => void
   onPeers: (peers: Peers) => void
   onDrop: (burst: boolean) => void
+  onMunch?: () => void
 }): { send: (action: Action) => void; close: () => void } {
   const db = supabase()
   let local = defaultState()
@@ -129,6 +130,10 @@ export function connectCloudRoom(opts: {
   }
 
   channel.on('presence', { event: 'sync' }, countPeers)
+  channel.on('broadcast', { event: 'munch' }, () => {
+    if (opts.role !== 'wall') return
+    opts.onMunch?.()
+  })
   channel.on('broadcast', { event: 'drop' }, ({ payload }) => {
     if (opts.role !== 'wall') return
     const burst = Boolean((payload as { burst?: boolean } | undefined)?.burst)
@@ -233,6 +238,11 @@ export function connectCloudRoom(opts: {
 
   return {
     send(action: Action) {
+      if (action.type === 'munch-start') {
+        if (opts.role === 'wall') opts.onMunch?.()
+        void channel.send({ type: 'broadcast', event: 'munch', payload: { from: opts.clientId } })
+        return
+      }
       if (action.type === 'marble-drop') {
         if (opts.role === 'wall') opts.onDrop(action.burst)
         void channel.send({ type: 'broadcast', event: 'drop', payload: { burst: action.burst, from: opts.clientId } })

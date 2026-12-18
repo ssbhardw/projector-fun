@@ -38,7 +38,7 @@ function uid(): string {
   return Math.random().toString(36).slice(2, 10)
 }
 
-export function useRoom(room: string, role: 'wall' | 'tablet', onDrop?: (burst: boolean) => void) {
+export function useRoom(room: string, role: 'wall' | 'tablet', onDrop?: (burst: boolean) => void, onMunch?: () => void) {
   const [state, setState] = useState<RoomState>(defaultState)
   const [link, setLink] = useState<LinkStatus>('connecting')
   const [peers, setPeers] = useState<Peers>({ walls: 0, tablets: 0 })
@@ -46,6 +46,8 @@ export function useRoom(room: string, role: 'wall' | 'tablet', onDrop?: (burst: 
   stateRef.current = state
   const onDropRef = useRef(onDrop)
   onDropRef.current = onDrop
+  const onMunchRef = useRef(onMunch)
+  onMunchRef.current = onMunch
   const sendRef = useRef<(action: Action) => void>(() => {})
   const seenRef = useRef(new Set<string>())
 
@@ -70,6 +72,7 @@ export function useRoom(room: string, role: 'wall' | 'tablet', onDrop?: (burst: 
         onLink: setLink,
         onPeers: setPeers,
         onDrop: (burst) => onDropRef.current?.(burst),
+        onMunch: () => onMunchRef.current?.(),
       })
       sendRef.current = cloud.send
       return () => cloud.close()
@@ -111,6 +114,10 @@ export function useRoom(room: string, role: 'wall' | 'tablet', onDrop?: (burst: 
       }
       if (!remember(msg.mid)) return
       if (msg.clientId === me) return
+      if (msg.action.type === 'munch-start') {
+        if (role === 'wall') onMunchRef.current?.()
+        return
+      }
       if (msg.action.type === 'marble-drop') {
         if (role === 'wall') onDropRef.current?.(msg.action.burst)
         return
@@ -180,7 +187,9 @@ export function useRoom(room: string, role: 'wall' | 'tablet', onDrop?: (burst: 
     sendRef.current = (action: Action) => {
       const mid = uid()
       remember(mid)
-      if (action.type === 'marble-drop') {
+      if (action.type === 'munch-start') {
+        if (role === 'wall') onMunchRef.current?.()
+      } else if (action.type === 'marble-drop') {
         if (role === 'wall') onDropRef.current?.(action.burst)
       } else {
         setState((current) => reduce(current, action))

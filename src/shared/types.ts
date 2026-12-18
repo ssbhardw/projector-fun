@@ -86,6 +86,9 @@ export type Action =
   | { type: 'adventure-result'; result: 'fail' | 'success' }
   | { type: 'adventure-clear' }
   | { type: 'adventure-next' }
+  | { type: 'adventure-goto'; index: number }
+  | { type: 'creature-remove'; id: string }
+  | { type: 'munch-start' }
   | { type: 'set-stars'; stars: 1 | 2 | 3 }
   | { type: 'marble-add'; piece: MarblePiece }
   | { type: 'marble-remove'; id: string }

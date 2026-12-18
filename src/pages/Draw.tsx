@@ -15,6 +15,7 @@ import { DRAW_SIZE, drawStamp, exportDrawing, paintTemplate, type Stamp } from '
 import { Pic } from '../draw/pics'
 import { AdventurePad, type AdventurePadHandle } from '../draw/AdventurePad'
 import { StarPick } from '../draw/StarPick'
+import { LevelPick } from '../draw/LevelPick'
 import { readStars, writeStars, type Stars } from '../shared/stars'
 
 const COLORS = ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#00c7be', '#007aff', '#5856d6', '#ff2d55', '#a2845e', '#1c1c1e']
@@ -119,7 +120,17 @@ function DrawSession({ room }: { room: string }) {
   }, [link, send])
 
   return (
-    <div className="draw-app" data-testid="draw-app" data-mode={state.mode} data-link={link} data-walls={peers.walls} data-stars={state.adventureStars}>
+      <div
+        className="draw-app"
+        data-testid="draw-app"
+        data-mode={state.mode}
+        data-link={link}
+        data-walls={peers.walls}
+        data-stars={state.adventureStars}
+        data-adventure={state.adventureIndex}
+        data-phase={state.adventurePhase}
+        data-creatures={state.creatures.length}
+      >
       <header className="draw-header">
         <div className="room-pill" data-testid="link-status">
           <strong>{room}</strong>
@@ -191,6 +202,8 @@ function DrawSession({ room }: { room: string }) {
           adventureStrokes={state.adventureStrokes}
           adventureFails={state.adventureFails}
           adventureStars={state.adventureStars}
+          onGoto={(index) => send({ type: 'adventure-goto', index })}
+          onMunch={() => send({ type: 'munch-start' })}
           celebrating={state.mode === 'adventure' && state.adventurePhase === 'celebrate'}
           onSend={(image, template) => {
             navigator.vibrate?.(18)
@@ -234,6 +247,8 @@ function SketchPad({
   adventureFails,
   adventureStars,
   celebrating,
+  onGoto,
+  onMunch,
   onSend,
   onAdventure,
   onClear,
@@ -246,6 +261,8 @@ function SketchPad({
   adventureFails: number
   adventureStars: Stars
   celebrating: boolean
+  onGoto: (index: number) => void
+  onMunch: () => void
   onSend: (image: string, template: TemplateId) => void
   onAdventure: (stroke: Stroke) => void
   onClear: () => void
@@ -299,7 +316,8 @@ function SketchPad({
   return (
     <>
       <div className="draw-main">
-        <div className="sketch-column">
+        <div className={mode === 'adventure' ? 'sketch-column adventure-column' : 'sketch-column'}>
+          {mode === 'adventure' && <LevelPick index={adventureIndex} stars={adventureStars} onPick={onGoto} where="pad" />}
           {mode === 'worlds' && (
             <div className="template-row" role="listbox" aria-label="Drawing templates">
               {order.map((id, index) => (
@@ -509,9 +527,29 @@ function SketchPad({
             <Pic name="send" />
           </button>
         )}
+        {mode === 'worlds' && (
+          <button className="chunky munch-btn" type="button" data-testid="munch" aria-label="Munch up the drawings" onClick={onMunch}>
+            <MunchPic />
+          </button>
+        )}
         <HoldClear onClear={onClear} />
       </div>
     </>
+  )
+}
+
+export function MunchPic() {
+  return (
+    <svg viewBox="0 0 64 64" className="pic" aria-hidden="true">
+      <ellipse cx="22" cy="56" rx="8" ry="4.5" fill="#7b4bd6" stroke="#24160f" strokeWidth="3" />
+      <ellipse cx="40" cy="56" rx="8" ry="4.5" fill="#7b4bd6" stroke="#24160f" strokeWidth="3" />
+      <path d="M32 32 L56 19 A26 26 0 1 0 56 45 Z" fill="#9b6bff" stroke="#24160f" strokeWidth="4" strokeLinejoin="round" />
+      <circle cx="30" cy="18" r="6.5" fill="#fffdf8" stroke="#24160f" strokeWidth="3" />
+      <circle cx="32" cy="18.5" r="3" fill="#24160f" />
+      <circle cx="20" cy="30" r="4" fill="#ff8fab" opacity="0.85" />
+      <path d="M28 6 Q30 0 24 1" fill="none" stroke="#24160f" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="59" cy="12" r="3" fill="#ffd166" stroke="#24160f" strokeWidth="2" />
+    </svg>
   )
 }
 

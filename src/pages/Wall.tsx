@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Creature } from '../shared/types'
 import { toCanvas } from 'qrcode'
 import { presetName } from '../shared/presets'
@@ -12,6 +12,10 @@ import { AdventureStage } from '../wall/AdventureStage'
 import { MarbleStage } from '../wall/MarbleStage'
 import { Pic } from '../draw/pics'
 import { StarPick } from '../draw/StarPick'
+import { LevelPick } from '../draw/LevelPick'
+import { MunchPic } from './Draw'
+import { Muncher } from '../wall/Muncher'
+import { levelAt } from '../shared/levels'
 import { readStars, writeStars } from '../shared/stars'
 
 const MODES: Mode[] = ['worlds', 'adventure', 'marble']
@@ -20,8 +24,13 @@ const WORLDS: WorldId[] = ['ocean', 'space', 'jungle', 'meadow', 'castle']
 export function Wall() {
   const room = useMemo(() => resolveRoom('wall'), [])
   const dropRef = useRef<(burst: boolean) => void>(() => {})
-  const { state, send, link, peers } = useRoom(room, 'wall', (burst) => dropRef.current(burst))
+  const [munchRun, setMunchRun] = useState(0)
+  const onMunch = useCallback(() => setMunchRun((n) => n + 1), [])
+  const { state, send, link, peers } = useRoom(room, 'wall', (burst) => dropRef.current(burst), onMunch)
   const stateRef = useRef(state)
+  useEffect(() => {
+    if (state.mode !== 'worlds') setMunchRun(0)
+  }, [state.mode])
   stateRef.current = state
   const [showQr, setShowQr] = useState(true)
   const [showHelp, setShowHelp] = useState(false)
@@ -150,6 +159,8 @@ export function Wall() {
         else if (current.mode === 'marble') send({ type: 'marble-drop', burst: event.shiftKey })
         else send({ type: 'set-world', world: WORLDS[(WORLDS.indexOf(current.world) + 1) % WORLDS.length] })
         event.preventDefault()
+      } else if (event.key === 'e' || event.key === 'E') {
+        if (current.mode === 'worlds') send({ type: 'munch-start' })
       } else if (event.key === 'q' || event.key === 'Q') {
         setShowQr((value) => !value)
       } else if (event.key === 'm' || event.key === 'M') {
@@ -212,6 +223,9 @@ export function Wall() {
       data-fails={state.adventureFails}
       data-strokes={state.adventureStrokes.length}
       data-stars={state.adventureStars}
+      data-adventure={state.adventureIndex}
+      data-scene={state.mode === 'adventure' ? levelAt(state.adventureIndex, state.adventureStars).id : ''}
+      data-munch={munchRun}
       data-started={started ? 'yes' : 'no'}
       data-preset={state.preset}
       data-pieces={state.pieces.length}
@@ -249,6 +263,29 @@ export function Wall() {
           onNext={() => send({ type: 'adventure-next' })}
         />
       )}
+      {state.mode === 'adventure' && (
+        <LevelPick
+          index={state.adventureIndex}
+          stars={state.adventureStars}
+          onPick={(index) => send({ type: 'adventure-goto', index })}
+          where="wall"
+        />
+      )}
+      {munchRun > 0 && state.mode === 'worlds' && (
+        <Muncher
+          key={munchRun}
+          runKey={munchRun}
+          api={{
+            spots: () => {
+              const host = document.querySelector<HTMLElement & { __pfWorld?: { creatureSpots: () => Array<{ id: string; x: number; y: number }> } }>('[data-testid=world-stage]')
+              return host?.__pfWorld?.creatureSpots() ?? []
+            },
+            ids: () => stateRef.current.creatures.map((creature) => creature.id),
+            eat: (id) => send({ type: 'creature-remove', id }),
+          }}
+          onDone={() => setMunchRun(0)}
+        />
+      )}
       <ArrivalFlash creatures={state.creatures} />
       {giggle && (
         <div key={giggle.key} className="giggle-burst" data-testid="giggle-burst" style={{ left: giggle.x, top: giggle.y }} aria-hidden="true">
@@ -272,6 +309,11 @@ export function Wall() {
           />
         )}
         <div className="wall-controls">
+          {state.mode === 'worlds' && (
+            <button className="icon-btn munch-wall" type="button" aria-label="Munch up the drawings" data-testid="munch-wall" onClick={() => send({ type: 'munch-start' })}>
+              <MunchPic />
+            </button>
+          )}
           <button
             className="icon-btn"
             type="button"
@@ -297,7 +339,7 @@ export function Wall() {
           <div className="help-card">
             <p>Remote: ← → change mode · ↑ ↓ change world</p>
             <p>Adventures: ↑ ↓ or Enter changes the stars · Enter after a win goes on</p>
-            <p>Q hides this card · M mute · C clear · F fullscreen</p>
+            <p>Q hides this card · M mute · C clear · E muncher · F fullscreen</p>
           </div>
         )}
       </div>

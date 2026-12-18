@@ -154,6 +154,27 @@ class Soundboard {
     ;[659.25, 783.99, 1046.5].forEach((freq, index) => this.tone(freq, 0.26, 'triangle', 0.13, index * 0.13))
   }
 
+  /** Playful "nom" chomp: a soft low blip closing down, silly rather than scary. */
+  munch() {
+    const ctx = this.ensure()
+    if (!ctx || !this.master) return
+    for (let i = 0; i < 2; i += 1) {
+      const t = ctx.currentTime + i * 0.13
+      const osc = ctx.createOscillator()
+      const amp = ctx.createGain()
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(520, t)
+      osc.frequency.exponentialRampToValueAtTime(180, t + 0.1)
+      amp.gain.setValueAtTime(0.0001, t)
+      amp.gain.exponentialRampToValueAtTime(0.2, t + 0.015)
+      amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.12)
+      osc.connect(amp)
+      amp.connect(this.master)
+      osc.start(t)
+      osc.stop(t + 0.14)
+    }
+  }
+
   spawn(kind: CreatureKind) {
     if (kind === 'rocket' || kind === 'ufo') this.whoosh()
     else if (kind === 'planet') this.tone(392, 0.4, 'sine', 0.1)
